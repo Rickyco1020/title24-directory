@@ -7,6 +7,8 @@ import { isAuthenticated, updateRaterStatus } from './actions'
 import { isHttpUrl } from '@/lib/security'
 import { CATEGORIES, displayServices } from '@/lib/categories'
 import { CA_COUNTIES, CITIES, cityName } from '@/lib/california-data'
+import { countiesForZone } from '@/lib/climate-zones'
+import { CZ_NUMBERS } from '@/lib/zone-map'
 import { SLUG_RE, isUuid, raterPath } from '@/lib/rater-path'
 import { parseCitiesServed } from '@/lib/cities-served'
 import {
@@ -69,7 +71,7 @@ function changedFields(before: EditableSnapshot, after: EditableSnapshot): strin
 }
 
 /**
- * Refresh the public pages a listing appears on. City, county and rater pages
+ * Refresh the public pages a listing appears on. City, county, zone and rater pages
  * are ISR with a one-day window; without this an edit would sit invisible for
  * up to 24 hours. Scoped to the counties and cities the listing touches (before
  * and after the edit) rather than the whole site, so one edit costs a handful of
@@ -90,6 +92,11 @@ function revalidateListing(paths: string[], ...rows: EditableSnapshot[]) {
     for (const city of CITIES) if (city.county_slug === county) cities.add(city.slug)
   }
   for (const city of cities) revalidatePath(`/directory/${city}`)
+  // Zone pages draw the raters whose counties fall in the zone.
+  for (const zone of CZ_NUMBERS) {
+    const { full, partial } = countiesForZone(zone)
+    if ([...full, ...partial].some(c => counties.has(c))) revalidatePath(`/directory/zone/${zone}`)
+  }
 }
 
 /**
