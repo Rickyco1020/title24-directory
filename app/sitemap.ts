@@ -3,6 +3,7 @@ import { CITIES, CA_COUNTIES } from '@/lib/california-data'
 import { CZ_NUMBERS } from '@/lib/zone-map'
 import { countiesForZone } from '@/lib/climate-zones'
 import { SITE_URL } from '@/lib/site'
+import { raterPath } from '@/lib/rater-path'
 import { supabase } from '@/lib/supabase'
 import { cityHasListings, countyHasListings, placeListingCounts } from '@/lib/rater-counts'
 import { RESOURCE_DATES } from '@/lib/resource-dates'
@@ -19,6 +20,7 @@ export const revalidate = 3600
 
 type RaterRow = {
   id: string
+  slug?: string | null
   created_at?: string | null
   admin_edited_at?: string | null
   /** Not a column today; honoured if one is ever added. */
@@ -168,7 +170,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Exactly one URL per published listing. The page's own canonical is this
   // same URL and it is never noindexed, so nothing here contradicts the page.
-  const raterPages = raters.map(r => entry(`/directory/rater/${r.id}`, 'weekly', 0.7, raterDate(r)))
+  const raterPages = raters.map(r => entry(raterPath(r), 'weekly', 0.7, raterDate(r)))
 
   return [...corePages, ...zonePages, ...countyPages, ...cityPages, ...articlePages, ...raterPages]
 }

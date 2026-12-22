@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { CATEGORY_LABELS, displayServices } from '@/lib/categories'
@@ -9,6 +9,7 @@ import { formatPhone, telHref, truncateForMeta } from '@/lib/format'
 import Breadcrumb from '@/components/Breadcrumb'
 import type { Metadata } from 'next'
 import { absoluteUrl } from '@/lib/site'
+import { isUuid, raterPath } from '@/lib/rater-path'
 
 function formatCountyName(slug: string): string {
   const county = CA_COUNTIES.find(c => c.slug === slug)
@@ -23,11 +24,12 @@ function formatCountyName(slug: string): string {
 // between builds still renders on demand and is cached from then on.
 export const revalidate = 86400
 
-async function getRater(id: string): Promise<Rater | null> {
+/** By slug, or by id when the segment is an old UUID address. */
+async function getRater(segment: string): Promise<Rater | null> {
   const { data } = await supabase
     .from('raters')
     .select('*')
-    .eq('id', id)
+    .eq(isUuid(segment) ? 'id' : 'slug', segment)
     .in('status', ['approved', 'featured'])
     .single()
   return data
@@ -38,26 +40,28 @@ async function getRater(id: string): Promise<Rater | null> {
  * empty list on purpose: with no reachable database this must degrade to
  * "prerender nothing, render everything on demand" rather than fail the build.
  */
-export async function generateStaticParams(): Promise<{ id: string }[]> {
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
   try {
     const { data, error } = await supabase
       .from('raters')
-      .select('id')
+      // '*' because naming `slug` fails the whole query before migration 007.
+      .select('*')
       .in('status', ['approved', 'featured'])
       // Supabase silently truncates at db-max-rows; ask for a bound explicitly.
       .range(0, 49_999)
     if (error) throw error
-    return (data ?? []).map((r: { id: string }) => ({ id: r.id }))
+    return (data ?? []).map((r: Rater) => ({ slug: r.slug || r.id }))
   } catch {
     return []
   }
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { id } = await params
-  const rater = await getRater(id)
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const rater = await getRater(slug)
   if (!rater) return {}
   const counties = rater.counties_served?.slice(0, 2).map(formatCountyName).join(', ') ?? 'California'
+  const url = absoluteUrl(raterPath(rater))
   return {
     // `absolute` opts out of the layout's '%s | Title 24 Directory' template:
     // with it, a long business name pushed these past 90 characters and Google
@@ -70,14 +74,19 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     description:
       truncateForMeta(rater.description) ??
       `${rater.business_name} is a certified Title 24 rater serving ${counties}. View services, coverage area, and contact details.`,
-    alternates: { canonical: absoluteUrl(`/directory/rater/${id}`) },
+    alternates: { canonical: url },
+    // Title, description and the generated image are filled in by Next.
+    openGraph: { url },
   }
 }
 
-export default async function RaterProfilePage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
-  const rater = await getRater(id)
+export default async function RaterProfilePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  const rater = await getRater(slug)
   if (!rater) notFound()
+  // proxy.ts already 301s old UUID addresses; this only catches one it let
+  // through because its own lookup failed.
+  if (isUuid(slug) && rater.slug) permanentRedirect(raterPath(rater))
 
   const counties = rater.counties_served ?? []
   const cities = rater.cities_served ?? []

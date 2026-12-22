@@ -3,6 +3,7 @@ import { CATEGORY_LABELS, displayServices } from '@/lib/categories'
 import { safeExternalUrl } from '@/lib/security'
 import { formatPhone, telHref } from '@/lib/format'
 import type { Rater } from '@/lib/supabase'
+import { raterPath } from '@/lib/rater-path'
 import { countyName, cityName } from '@/lib/california-data'
 
 /**
@@ -36,7 +37,7 @@ export default function RaterCard({ rater }: { rater: Rater }) {
           {featured && <p className="t-label mb-1.5 text-ink">Featured listing</p>}
           <h3 className="text-lg font-bold leading-tight">
             <Link
-              href={`/directory/rater/${rater.id}`}
+              href={raterPath(rater)}
               className="text-ink transition-colors hover:text-accent"
             >
               {rater.business_name}

@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createServiceClient, type ListingRequest, type Rater } from '@/lib/supabase'
+import { raterPath } from '@/lib/rater-path'
 import { updateRaterStatus, adminLogout, isAuthenticated } from './actions'
 import { safeExternalUrl } from '@/lib/security'
 import type { Metadata } from 'next'
@@ -197,7 +198,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {justApproved && (
         <p role="status" className="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
           Saved and approved: <strong>{justApproved.business_name}</strong> is live.{' '}
-          <a href={`/directory/rater/${justApproved.id}`} target="_blank" rel="noopener noreferrer" className="underline">
+          <a href={raterPath(justApproved)} target="_blank" rel="noopener noreferrer" className="underline">
             View public page ↗
           </a>
         </p>
