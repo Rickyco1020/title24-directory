@@ -6,7 +6,7 @@
 // limits are checked against every real city name.
 
 import { CITIES } from './california-data'
-import { zonesForCity } from './climate-zones'
+import { cityZonesAreExact, zonesForCity } from './climate-zones'
 import { TITLE_BUDGET, cityDescription, cityIntro, cityTitle } from './city-copy'
 
 let passed = 0
@@ -57,16 +57,26 @@ same('services, all alike', intro(raters(6, { acceptance_testing: 6 })).services
 same(
   'services, mixed, most common first',
   intro(raters(8, { hers: 2, acceptance_testing: 7 })).services,
-  'Most common services: acceptance testing (7 of 8) and HERS / ECC field verification (2 of 8).',
+  'They offer acceptance testing (7 of 8) and HERS / ECC field verification (2 of 8).',
 )
-same('services, one kind, not all', intro(raters(4, { hers: 3 })).services, 'Most common service: HERS / ECC field verification (3 of 4).')
+same('services, one kind, not all', intro(raters(4, { hers: 3 })).services, 'They offer HERS / ECC field verification (3 of 4).')
+
+// ---- zones -------------------------------------------------------------
+
+const zoned = (zonesAreCountys: boolean) =>
+  cityDescription({ name: 'Avalon', county: 'Los Angeles', zones: ['6', '8'], zonesAreCountys, raters: raters(1, { hers: 1 }), countyWide: true })
+check('description, own zones', zoned(false).endsWith(' Los Angeles County, climate zones 6 and 8.'), zoned(false))
+check('description, county zones', zoned(true).endsWith(' Los Angeles County spans climate zones 6 and 8.'), zoned(true))
+check('Avalon only has its county\'s zones', !cityZonesAreExact('avalon', 'los-angeles'))
+check('Los Angeles has its own zones', cityZonesAreExact('los-angeles', 'los-angeles'))
+check('Fort Bragg is in a one-zone county', cityZonesAreExact('fort-bragg', 'mendocino'))
 
 // ---- every real city, worst case ----------------------------------------
 
 const everything = { hers: 12, acceptance_testing: 11, commissioning: 10 }
 for (const city of CITIES) {
   const zones = zonesForCity(city.slug, city.county_slug)
-  const base = { name: city.name, county: city.county, zones }
+  const base = { name: city.name, county: city.county, zones, zonesAreCountys: !cityZonesAreExact(city.slug, city.county_slug) }
 
   for (const [count, hers] of [[0, 0], [1, 1], [1, 0], [12, 12], [12, 5], [12, 0]]) {
     const title = cityTitle(city.name, count, hers)

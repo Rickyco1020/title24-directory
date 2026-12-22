@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { CITIES } from '@/lib/california-data'
-import { zonesForCity, zoneCallout } from '@/lib/climate-zones'
+import { cityZonesAreExact, zonesForCity, zoneCallout } from '@/lib/climate-zones'
 import { absoluteUrl } from '@/lib/site'
 import { escapeForJsonLd } from '@/lib/security'
 import {
@@ -42,6 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
       name: city.name,
       county: city.county,
       zones: zonesForCity(city.slug, city.county_slug),
+      zonesAreCountys: !cityZonesAreExact(city.slug, city.county_slug),
       raters,
       countyWide: (counts?.cities.get(city.slug) ?? 0) > (raters?.count ?? 0),
     }),
@@ -138,6 +139,9 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   // which case the hero redlines the county alone and claims nothing.
   const zones = zonesForCity(city.slug, city.county_slug)
   const callout = zoneCallout(zones)
+  // The county's set is a wider claim than the city's, so the copy names whose
+  // zones they are.
+  const zonesAreExact = cityZonesAreExact(city.slug, city.county_slug)
 
   // The tally covers every rater naming the city; the rows stop at the cap. So
   // the tally describes the group whenever the two agree on its size.
@@ -202,7 +206,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           {intro.location}
           {zones.length > 0 && (
             <>
-              , in CEC <ZoneLinks zones={zones} />
+              {zonesAreExact ? ', in' : ', which spans'} CEC <ZoneLinks zones={zones} />
             </>
           )}
           .{intro.pointer && ` ${intro.pointer}`}
@@ -219,7 +223,9 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           </div>
           {callout && (
             <div>
-              <dt className="t-label">{zones.length > 1 ? 'Climate zones' : 'Climate zone'}</dt>
+              <dt className="t-label">
+                {zonesAreExact ? 'Climate' : 'County climate'} {zones.length > 1 ? 'zones' : 'zone'}
+              </dt>
               <dd className="mt-0.5 font-bold text-ink">{callout}</dd>
             </div>
           )}

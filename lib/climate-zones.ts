@@ -546,6 +546,16 @@ export function zonesForCity(citySlug: string, countySlug?: string): readonly st
   return countySlug ? zonesForCounty(countySlug) : []
 }
 
+/**
+ * Whether zonesForCity is answering for the city itself. When false it has
+ * fallen back to a county with several zones, and copy must say so: Avalon sits
+ * in Los Angeles County, not in all five of its zones. A one-zone county settles
+ * it, since the city has to be in that zone.
+ */
+export function cityZonesAreExact(citySlug: string, countySlug: string): boolean {
+  return (CITY_ZONES[citySlug]?.length ?? 0) > 0 || zonesForCounty(countySlug).length === 1
+}
+
 /** Title-block value: "12" / "6 · 8 · 9". Null when unknown. */
 export function zoneCallout(zones: readonly string[]): string | null {
   return zones.length ? zones.join(' · ') : null

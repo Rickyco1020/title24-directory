@@ -76,12 +76,15 @@ export function cityDescription({
   name,
   county,
   zones,
+  zonesAreCountys,
   raters,
   countyWide,
 }: {
   name: string
   county: string
   zones: readonly string[]
+  /** True when `zones` is the whole set of a county with several, not the city's own. */
+  zonesAreCountys: boolean
   raters: CityRaters | null
   /** Whether anyone covers the whole county. A yes or no: the number is the county's, not this city's. */
   countyWide: boolean
@@ -100,9 +103,10 @@ export function cityDescription({
   const offered = listOf(rankedServices(raters.services).map(s => s.short))
   const withServices = offered ? `${lead}: ${offered}.` : `${lead}.`
   const place = `${county} County`
+  const zoneText = `climate ${zones.length === 1 ? 'zone' : 'zones'} ${listOf(zones)}`
   // Zones go first when it runs long, then the county, then the services.
   const candidates = [
-    ...(zones.length ? [`${withServices} ${place}, climate ${zones.length === 1 ? 'zone' : 'zones'} ${listOf(zones)}.`] : []),
+    ...(zones.length ? [`${withServices} ${place}${zonesAreCountys ? ' spans' : ','} ${zoneText}.`] : []),
     `${withServices} ${place}.`,
     withServices,
   ]
@@ -116,8 +120,9 @@ function servicesSentence({ count, services }: CityRaters): string | null {
     const who = count === 1 ? 'It offers' : count === 2 ? 'Both offer' : `All ${count} offer`
     return `${who} ${listOf(ranked.map(s => s.full))}.`
   }
-  const label = ranked.length === 1 ? 'Most common service' : 'Most common services'
-  return `${label}: ${listOf(ranked.map(s => `${s.full} (${s.n} of ${count})`))}.`
+  // Most common first. The counts carry the ranking, so a service one rater in
+  // two offers is not called "common".
+  return `They offer ${listOf(ranked.map(s => `${s.full} (${s.n} of ${count})`))}.`
 }
 
 export type CityIntro = {
