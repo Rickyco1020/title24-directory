@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { CATEGORY_LABELS, displayServices } from '@/lib/categories'
 import type { Rater } from '@/lib/supabase'
-import { CA_COUNTIES, cityName } from '@/lib/california-data'
+import { CA_COUNTIES, CITIES, cityName } from '@/lib/california-data'
 import { escapeForJsonLd, safeExternalUrl } from '@/lib/security'
 import { formatPhone, telHref, truncateForMeta } from '@/lib/format'
 import Breadcrumb from '@/components/Breadcrumb'
@@ -202,7 +202,7 @@ export default async function RaterProfilePage({ params }: { params: Promise<{ i
       {rater.source === 'seeded' && (
         <p className="mt-4 text-xs text-muted">
           Compiled from public business information.{' '}
-          <Link href={`/claim?listing=${rater.id}`} className="underline underline-offset-2 hover:text-ink">
+          <Link href={`/claim?listing=${rater.id}`} rel="nofollow" className="underline underline-offset-2 hover:text-ink">
             Claim or remove this listing
           </Link>
         </p>
@@ -237,15 +237,23 @@ export default async function RaterProfilePage({ params }: { params: Promise<{ i
                   "irvine, rancho-cucamonga" at visitors, right under a Counties
                   block that was correctly formatted. */}
               <div className="flex flex-wrap gap-2">
-                {cities.map(c => (
-                  <Link
-                    key={c}
-                    href={`/directory/${c}`}
-                    className="rounded border border-rule bg-surface px-3 py-1.5 text-sm text-ink transition-colors hover:border-ink"
-                  >
-                    {cityName(c)}
-                  </Link>
-                ))}
+                {cities.map(c =>
+                  // A rater may name a town that has no page here (Lathrop did,
+                  // and linked to a 404). Print it, but only link what exists.
+                  CITIES.some(city => city.slug === c) ? (
+                    <Link
+                      key={c}
+                      href={`/directory/${c}`}
+                      className="rounded border border-rule bg-surface px-3 py-1.5 text-sm text-ink transition-colors hover:border-ink"
+                    >
+                      {cityName(c)}
+                    </Link>
+                  ) : (
+                    <span key={c} className="rounded border border-rule px-3 py-1.5 text-sm">
+                      {cityName(c)}
+                    </span>
+                  ),
+                )}
               </div>
             </div>
           )}

@@ -20,22 +20,15 @@ export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl('/') },
 }
 
-// WebSite + SearchAction: tells Google the directory's own search exists, and
-// where to send a query. Points at the same /directory?q= route the hero form
-// submits to, so the sitelinks searchbox lands on a real result page.
+// No SearchAction here. Its urlTemplate put a literal
+// /directory?q={search_term_string} in the homepage source. Fetched as written,
+// that answered 200 with "No results", which is a Soft 404. Google dropped the
+// sitelinks search box the markup was for in November 2024.
 const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'Title 24 Directory',
   url: absoluteUrl('/'),
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: {
-      '@type': 'EntryPoint',
-      urlTemplate: absoluteUrl('/directory?q={search_term_string}'),
-    },
-    'query-input': 'required name=search_term_string',
-  },
 }
 
 // Real numbers or none. The old hero advertised "4 service types" and
@@ -228,7 +221,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
             <h2 className="text-[clamp(1.4rem,2.6vw,1.85rem)] font-bold">Browse by climate zone</h2>
             <Link
-              href="/directory"
+              href="/directory#counties"
               className="text-sm font-semibold text-accent underline decoration-accent-rule underline-offset-4 hover:decoration-accent"
             >
               All 58 counties →

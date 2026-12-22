@@ -112,7 +112,9 @@ export default function RaterCard({ rater }: { rater: Rater }) {
       {rater.source === 'seeded' && (
         <p className="border-t border-rule-soft bg-sunk px-4 py-2 text-xs text-muted">
           Compiled from public business information.{' '}
-          <Link href={`/claim?listing=${rater.id}`} className="underline underline-offset-2 hover:text-ink">
+          {/* nofollow: /claim is noindex, and one of these per card had made
+              it 17% of all internal links on the site. */}
+          <Link href={`/claim?listing=${rater.id}`} rel="nofollow" className="underline underline-offset-2 hover:text-ink">
             Claim or remove this listing
           </Link>
         </p>

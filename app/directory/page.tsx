@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { notFound } from 'next/navigation'
 import { supabase, type Rater } from '@/lib/supabase'
 import RaterCard from '@/components/RaterCard'
 import SearchAutocomplete from '@/components/SearchAutocomplete'
@@ -9,6 +9,7 @@ import { resolvePlace, suggest, countyList, type PlaceResolution, type Suggestio
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { absoluteUrl } from '@/lib/site'
+import { ratersByCounty } from '@/lib/rater-counts'
 
 const PER_PAGE = 20
 
@@ -19,6 +20,14 @@ const DESCRIPTION =
 /** ?page=abc and ?page=0 both mean page 1. */
 function pageNumber(page: string | undefined): number {
   return Math.max(1, parseInt(page ?? '1', 10) || 1)
+}
+
+/**
+ * A search URL template that was crawled without being filled in, such as
+ * ?q={search_term_string}. No place or company name contains a brace.
+ */
+function isUnfilledTemplate(q: string | undefined): boolean {
+  return /[{}]/.test(q ?? '')
 }
 
 /** /directory for page 1, /directory?page=N after it — one URL per page. */
@@ -34,10 +43,18 @@ export async function generateMetadata({
   const { q, type, county, page } = await searchParams
   const base: Metadata = { title: TITLE, description: DESCRIPTION }
 
-  // A search or a filter is a view of the same list, not a page of its own:
-  // every ?q/?type/?county permutation keeps pointing at /directory so they
-  // never index as duplicates.
-  if (q?.trim() || type || county) {
+  // Anyone can mint a ?q= URL, and one that matches nothing answers 200 with
+  // "No results", which is what Google calls a Soft 404. Searches stay out of
+  // the index. No canonical alongside: noindex plus a canonical to another URL
+  // are two contradictory instructions.
+  if (q?.trim()) {
+    return { ...base, robots: { index: false, follow: true } }
+  }
+
+  // A filter is a view of the same list, not a page of its own: every
+  // ?type/?county permutation keeps pointing at /directory so they never index
+  // as duplicates.
+  if (type || county) {
     return { ...base, alternates: { canonical: absoluteUrl('/directory') } }
   }
 
@@ -56,14 +73,8 @@ export async function generateMetadata({
   }
   const totalPages = Math.max(1, Math.ceil(count / PER_PAGE))
 
-  // ?page=99 renders an empty list. Don't let it be indexed as a page.
-  if (current > totalPages) {
-    return {
-      ...base,
-      alternates: { canonical: absoluteUrl('/directory') },
-      robots: { index: false, follow: true },
-    }
-  }
+  // ?page=99 is not a page.
+  if (current > totalPages) notFound()
 
   return {
     ...base,
@@ -225,6 +236,9 @@ async function DirectoryResults({ searchParams }: { searchParams: Record<string,
     type, county, place, zipCounties: zipScope?.counties, text: textTerm, from, to,
   })
   let { data: raters, count } = first
+  // Past the last page PostgREST answers 416 rather than an empty list. That is
+  // a page that doesn't exist, not an outage.
+  if (first.error?.code === 'PGRST103') notFound()
   // A failed query returns data:null, which is indistinguishable from an honest
   // "nobody matches" unless we look. An empty state is a claim about the data
   // and must not be used to report our own outage.
@@ -295,6 +309,15 @@ async function DirectoryResults({ searchParams }: { searchParams: Record<string,
       return (
         <NoResults
           title={`No raters serving ${place.label} yet`}
+          body="Browse every California rater, or be the first listed in this area."
+        />
+      )
+    }
+    if (!term) {
+      const label = CATEGORIES.find(c => c.value === canonicalCategory(type ?? ''))?.label
+      return (
+        <NoResults
+          title={`No ${label ? `${label}s` : 'raters'}${county ? ` serving ${countyList([slugify(county)])}` : ''} yet`}
           body="Browse every California rater, or be the first listed in this area."
         />
       )
@@ -391,8 +414,43 @@ async function DirectoryResults({ searchParams }: { searchParams: Record<string,
   )
 }
 
+/**
+ * Every county, as plain links. The county pages were one click further from
+ * here than they needed to be: the filter above is a <select>, which a crawler
+ * cannot follow, and the homepage's "All 58 counties" link lands on this page.
+ */
+async function CountyIndex({ counties }: { counties: readonly { slug: string; name: string }[] }) {
+  const counts = await ratersByCounty()
+  return (
+    <section id="counties" className="mt-16 scroll-mt-24 border-t border-ink pt-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <h2 className="text-lg font-bold">Browse by county</h2>
+        {counts && <p className="t-label">Number = raters listed</p>}
+      </div>
+      <ul className="cell-grid mt-5 sm:grid-cols-2 lg:grid-cols-4">
+        {counties.map(c => (
+          <li key={c.slug}>
+            <Link
+              href={`/directory/county/${c.slug}`}
+              className="group flex items-baseline justify-between gap-3 bg-surface px-4 py-2.5 text-sm text-ink transition-colors hover:bg-accent-wash hover:text-accent"
+            >
+              <span>{c.name}</span>
+              {counts && (
+                <span className="t-label shrink-0 transition-colors group-hover:text-accent">
+                  {counts.get(c.slug) ?? '—'}
+                </span>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export default async function DirectoryPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const resolvedParams = await searchParams
+  if (isUnfilledTemplate(resolvedParams.q)) notFound()
   const counties = [...CA_COUNTIES].sort((a, b) => a.name.localeCompare(b.name))
 
   // The controls are uncontrolled inputs, so they read these once per mount.
@@ -404,6 +462,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
   // category values merged, so resolve it to the option that actually exists.
   const activeType = resolvedParams.type ? canonicalCategory(resolvedParams.type) : ''
   const activeCounty = resolvedParams.county ? slugify(resolvedParams.county) : ''
+  const isFrontPage = !activeQ.trim() && !activeType && !activeCounty && pageNumber(resolvedParams.page) === 1
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 lg:px-8">
@@ -459,15 +518,12 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
         </div>
       </form>
 
-      <Suspense
-        fallback={
-          <div className="border-t border-ink py-14 text-center">
-            <p className="t-label">Loading raters</p>
-          </div>
-        }
-      >
-        <DirectoryResults searchParams={resolvedParams} />
-      </Suspense>
+      {/* Not in a <Suspense>. Streamed, the served HTML held "Loading raters"
+          with the listings in a hidden block after </main> until a script moved
+          them, and this page is the main route to the rater profiles. */}
+      <DirectoryResults searchParams={resolvedParams} />
+
+      {isFrontPage && <CountyIndex counties={counties} />}
     </div>
   )
 }

@@ -101,6 +101,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Put <title>, canonical and robots in <head> for everyone. By default Next
+  // streams them into <body> on dynamic pages unless the user agent is on its
+  // list of simple bots, and Googlebot is not on it: /directory and its
+  // paginated pages were served to Google with the canonical in <body>, and
+  // Google only documents support for rel=canonical in <head>.
+  htmlLimitedBots: /.*/,
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
