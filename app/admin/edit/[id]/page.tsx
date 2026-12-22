@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { createServiceClient, type Rater } from '@/lib/supabase'
+import { raterPath } from '@/lib/rater-path'
 import { isAuthenticated } from '../../actions'
 import { CATEGORIES, CATEGORY_LABELS, displayServices } from '@/lib/categories'
 import { CA_COUNTIES, cityName, countyName } from '@/lib/california-data'
@@ -71,6 +72,8 @@ export default async function EditListingPage({
   const initial: EditFormInitial = {
     id: rater.id,
     status: rater.status,
+    // undefined hides the field: before migration 007 there is no column to edit.
+    slug: 'slug' in rater ? (rater.slug ?? '') : undefined,
     business_name: rater.business_name ?? '',
     contact_name: rater.contact_name ?? '',
     email: rater.email ?? '',
@@ -119,7 +122,7 @@ export default async function EditListingPage({
           {rater.status !== 'pending' && (
             <>
               {' · '}
-              <a href={`/directory/rater/${rater.id}`} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+              <a href={raterPath(rater)} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
                 View public page ↗
               </a>
             </>

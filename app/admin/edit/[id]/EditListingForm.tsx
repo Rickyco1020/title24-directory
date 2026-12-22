@@ -8,6 +8,7 @@ export type Option = { value: string; label: string }
 export type EditFormInitial = {
   id: string
   status: 'pending' | 'approved' | 'featured'
+  slug?: string
   business_name: string
   contact_name: string
   email: string
@@ -227,6 +228,33 @@ export default function EditListingForm({
         <FieldError messages={fe.description} />
       </div>
 
+      {initial.slug !== undefined && (
+        <div>
+          <label htmlFor="slug" className="mb-1 block text-sm font-medium text-gray-800">
+            Page address
+          </label>
+          <div className="flex items-center gap-1">
+            <span className="shrink-0 text-sm text-gray-500">/directory/rater/</span>
+            <input
+              id="slug"
+              name="slug"
+              type="text"
+              defaultValue={initial.slug}
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-invalid={fe.slug ? true : undefined}
+              aria-describedby="slug-note"
+              className={inputClass(Boolean(fe.slug))}
+            />
+          </div>
+          <FieldError messages={fe.slug} />
+          <p id="slug-note" className="mt-1 text-xs text-gray-500">
+            Stays the same when the business name or city changes. If you change it here, links to the current address
+            stop working.
+          </p>
+        </div>
+      )}
+
       {state.error && (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {state.error}
@@ -235,7 +263,7 @@ export default function EditListingForm({
 
       <Buttons isPendingListing={initial.status === 'pending'} pending={pending} />
       <p className="text-xs text-gray-400">
-        Saving never changes the listing&apos;s status, URL, submitted date or featured flag
+        Saving never changes the listing&apos;s status, submitted date or featured flag
         {initial.status === 'pending' ? ' — only Save & Approve publishes it.' : '.'}
       </p>
     </form>

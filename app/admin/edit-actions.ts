@@ -7,6 +7,7 @@ import { isAuthenticated, updateRaterStatus } from './actions'
 import { isHttpUrl } from '@/lib/security'
 import { CATEGORIES, displayServices } from '@/lib/categories'
 import { CA_COUNTIES, CITIES, cityName } from '@/lib/california-data'
+import { SLUG_RE, isUuid, raterPath } from '@/lib/rater-path'
 import { parseCitiesServed } from '@/lib/cities-served'
 import {
   EDITABLE_FIELDS,
@@ -74,8 +75,8 @@ function changedFields(before: EditableSnapshot, after: EditableSnapshot): strin
  * and after the edit) rather than the whole site, so one edit costs a handful of
  * ISR writes, not ~550.
  */
-function revalidateListing(id: string, ...rows: EditableSnapshot[]) {
-  revalidatePath(`/directory/rater/${id}`)
+function revalidateListing(paths: string[], ...rows: EditableSnapshot[]) {
+  for (const path of new Set(paths)) revalidatePath(path)
   revalidatePath('/directory')
   revalidatePath('/')
   const counties = new Set<string>()
@@ -96,7 +97,8 @@ function revalidateListing(id: string, ...rows: EditableSnapshot[]) {
  *
  * `intent` is "save" (status untouched) or "approve" ("Save & Approve", pending
  * listings only: saves, then approves exactly as the dashboard's Approve does).
- * Never changes id, created_at, source, or the featured flag.
+ * Never changes id, created_at, source, or the featured flag. The slug changes
+ * only when the operator types a new one — never because the name or city did.
  */
 export async function saveListingEdit(_prev: EditState, formData: FormData): Promise<EditState> {
   // Same gate as updateRaterStatus. This is a 'use server' export, so it is a
@@ -169,6 +171,17 @@ export async function saveListingEdit(_prev: EditState, formData: FormData): Pro
   }
   const d = parsed.data
 
+  // The page address. Checked only when it was actually changed, and only when
+  // the column exists (migration 007).
+  const typedSlug = String(formData.get('slug') ?? '').trim().toLowerCase()
+  const slugChanged = 'slug' in rater && formData.has('slug') && typedSlug !== (rater.slug ?? '')
+  if (slugChanged && (typedSlug.length > 200 || !SLUG_RE.test(typedSlug) || isUuid(typedSlug))) {
+    return {
+      error: 'Fix the highlighted fields.',
+      fieldErrors: { slug: ['Use lowercase letters, numbers and single hyphens (max 200 characters)'] },
+    }
+  }
+
   const after: EditableSnapshot = {
     business_name: d.business_name,
     contact_name: d.contact_name,
@@ -189,7 +202,7 @@ export async function saveListingEdit(_prev: EditState, formData: FormData): Pro
 
   const changes = changedFields(before, after)
 
-  if (changes.length > 0) {
+  if (changes.length > 0 || slugChanged) {
     const now = new Date().toISOString()
 
     // Preserve the as-submitted values BEFORE touching the listing. The insert
@@ -210,13 +223,20 @@ export async function saveListingEdit(_prev: EditState, formData: FormData): Pro
       }
     }
 
-    // Only the editable fields — status, id, created_at, source and the
+    // Only the editable fields, plus the slug if it was retyped — status, id, created_at, source and the
     // featured flag are deliberately not in this object.
     const { error: updateError } = await supabase
       .from('raters')
-      .update({ ...after, admin_edited_at: now })
+      .update({ ...after, ...(slugChanged ? { slug: typedSlug } : {}), admin_edited_at: now })
       .eq('id', id)
     if (updateError) {
+      // 23505 = unique violation; slug is the only unique field this writes.
+      if (slugChanged && updateError.code === '23505') {
+        return {
+          error: 'Fix the highlighted fields.',
+          fieldErrors: { slug: ['Another listing already uses this address'] },
+        }
+      }
       console.error('admin edit: update failed', updateError)
       return { error: 'Saving failed. Nothing was changed.' }
     }
@@ -233,12 +253,13 @@ export async function saveListingEdit(_prev: EditState, formData: FormData): Pro
     await updateRaterStatus(id, 'approved')
   }
 
-  revalidateListing(id, before, after)
+  const newPath = raterPath(slugChanged ? { id, slug: typedSlug } : rater)
+  revalidateListing([raterPath(rater), newPath], before, after)
   revalidatePath('/admin')
   revalidatePath(`/admin/edit/${id}`)
 
   if (intent === 'approve') {
     redirect(`/admin?approved=${encodeURIComponent(id)}`)
   }
-  redirect(`/admin/edit/${id}?saved=${changes.length > 0 ? '1' : '0'}`)
+  redirect(`/admin/edit/${id}?saved=${changes.length > 0 || slugChanged ? '1' : '0'}`)
 }

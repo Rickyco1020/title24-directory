@@ -2,21 +2,23 @@ import { ImageResponse } from 'next/og'
 import { supabase } from '@/lib/supabase'
 import { CATEGORY_LABELS, displayServices } from '@/lib/categories'
 import { countyName } from '@/lib/california-data'
+import { isUuid } from '@/lib/rater-path'
 
 export const runtime = 'edge'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
 // `params` is a Promise in Next 16. Typed as a plain object and read
-// synchronously, `params.id` was `undefined`, the lookup below missed, and
+// synchronously, the param was `undefined`, the lookup below missed, and
 // every rater's card fell through to the hardcoded default — 108 profiles
 // sharing one anonymous social image. Nothing catches this but a byte diff.
-export default async function Image({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
+export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
   const { data: rater } = await supabase
     .from('raters')
     .select('business_name, services, counties_served')
-    .eq('id', id)
+    // Cards shared before slugs existed still point at the UUID address.
+    .eq(isUuid(slug) ? 'id' : 'slug', slug)
     .single()
 
   const name = rater?.business_name ?? 'Title 24 Rater'
