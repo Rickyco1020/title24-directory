@@ -90,6 +90,8 @@ function revalidateListing(paths: string[], ...rows: EditableSnapshot[]) {
     for (const city of CITIES) if (city.county_slug === county) cities.add(city.slug)
   }
   for (const city of cities) revalidatePath(`/directory/${city}`)
+  // A city added or dropped here can change whether its page is indexable.
+  revalidatePath('/sitemap.xml')
 }
 
 /**

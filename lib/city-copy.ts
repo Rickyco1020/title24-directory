@@ -1,0 +1,163 @@
+// The sentences on a city page that differ from city to city.
+//
+// Everything here is built from four things we hold: the climate zones, the
+// county, how many raters name the city in their service area, and what those
+// raters offer. Nothing about permit offices, fees or typical costs, because we
+// have no source for any of it.
+//
+// The only count that may describe a city is the city-specific one. County-wide
+// coverage is real, but it is the same number for every city in the county.
+
+/** What a city page knows about the raters naming it. */
+export type CityRaters = {
+  count: number
+  /** Category value -> how many of those raters offer it. */
+  services: ReadonlyMap<string, number>
+}
+
+// Display order, and the order ties are broken in. A value missing from this
+// list is not described rather than printed as a raw database slug.
+const SERVICE_WORDS: readonly { value: string; full: string; short: string }[] = [
+  { value: 'hers', full: 'HERS / ECC field verification', short: 'HERS/ECC verification' },
+  { value: 'acceptance_testing', full: 'acceptance testing', short: 'acceptance testing' },
+  { value: 'commissioning', full: 'commissioning', short: 'commissioning' },
+]
+
+/** 'a', 'a and b', 'a, b and c' */
+function listOf(items: readonly string[]): string {
+  if (items.length < 2) return items[0] ?? ''
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
+}
+
+/** Services offered by at least one of these raters, most common first. */
+function rankedServices(services: ReadonlyMap<string, number>) {
+  return SERVICE_WORDS.map(s => ({ ...s, n: services.get(s.value) ?? 0 }))
+    .filter(s => s.n > 0)
+    .sort((a, b) => b.n - a.n)
+}
+
+// Google truncates a <title> around 60 characters, and the layout appends
+// " | Title 24 Directory" — 21 of them. Whatever is left is the city's.
+export const TITLE_BUDGET = 60 - ' | Title 24 Directory'.length
+
+/**
+ * The page title, led by the city-specific count.
+ *
+ * Not every rater naming a city does HERS work: Fresno's are all acceptance
+ * testers. So "N HERS Raters" is only written when all N are. When the full
+ * form runs past the budget the ", CA" goes first, then the count; the city
+ * name and the brand are never what gets cut.
+ */
+export function cityTitle(name: string, count: number, hersCount: number): string {
+  const noun = count === 1 ? 'Rater' : 'Raters'
+  const kinds =
+    count === 0
+      ? []
+      : hersCount === count
+        ? ['HERS']
+        : hersCount > 0
+          ? ['HERS/Title 24', 'Title 24']
+          : ['Title 24']
+  const candidates = kinds.flatMap(kind => [
+    `${count} ${kind} ${noun} in ${name}, CA`,
+    `${count} ${kind} ${noun} in ${name}`,
+  ])
+  candidates.push(`HERS Raters in ${name}, CA`)
+  return candidates.find(t => t.length <= TITLE_BUDGET) ?? `HERS Raters in ${name}`
+}
+
+const DESCRIPTION_BUDGET = 155
+
+/**
+ * The meta description. `raters` is null when the counts could not be read, in
+ * which case it claims no number at all.
+ */
+export function cityDescription({
+  name,
+  county,
+  zones,
+  zonesAreCountys,
+  raters,
+  countyWide,
+}: {
+  name: string
+  county: string
+  zones: readonly string[]
+  /** True when `zones` is the whole set of a county with several, not the city's own. */
+  zonesAreCountys: boolean
+  raters: CityRaters | null
+  /** Whether anyone covers the whole county. A yes or no: the number is the county's, not this city's. */
+  countyWide: boolean
+}): string {
+  if (!raters) {
+    return `Find certified HERS raters, ECC raters, and Title 24 acceptance testers in ${name}, California.`
+  }
+  if (raters.count === 0) {
+    return countyWide
+      ? `No rater names ${name}, California in its service area yet. See the raters who cover all of ${county} County.`
+      : `No rater is listed for ${name}, California yet. Raters who work in ${county} County can get listed free.`
+  }
+
+  const one = raters.count === 1
+  const lead = `${raters.count} Title 24 ${one ? 'rater names' : 'raters name'} ${name}, CA in ${one ? 'its' : 'their'} service area`
+  const offered = listOf(rankedServices(raters.services).map(s => s.short))
+  const withServices = offered ? `${lead}: ${offered}.` : `${lead}.`
+  const place = `${county} County`
+  const zoneText = `climate ${zones.length === 1 ? 'zone' : 'zones'} ${listOf(zones)}`
+  // Zones go first when it runs long, then the county, then the services.
+  const candidates = [
+    ...(zones.length ? [`${withServices} ${place}${zonesAreCountys ? ' spans' : ','} ${zoneText}.`] : []),
+    `${withServices} ${place}.`,
+    withServices,
+  ]
+  return candidates.find(d => d.length <= DESCRIPTION_BUDGET) ?? `${lead}.`
+}
+
+function servicesSentence({ count, services }: CityRaters): string | null {
+  const ranked = rankedServices(services)
+  if (!ranked.length) return null
+  if (ranked.every(s => s.n === count)) {
+    const who = count === 1 ? 'It offers' : count === 2 ? 'Both offer' : `All ${count} offer`
+    return `${who} ${listOf(ranked.map(s => s.full))}.`
+  }
+  // Most common first. The counts carry the ranking, so a service one rater in
+  // two offers is not called "common".
+  return `They offer ${listOf(ranked.map(s => `${s.full} (${s.n} of ${count})`))}.`
+}
+
+export type CityIntro = {
+  /** How many raters name this city. */
+  count: string
+  /** What they offer. Null when there are none, or nothing is recorded. */
+  services: string | null
+  /** 'X is in Y County', unpunctuated: the page appends the linked zones. */
+  location: string
+  /** Where to look instead. Only when nobody names the city but the county is covered. */
+  pointer: string | null
+}
+
+/** The two or three sentences under the heading. */
+export function cityIntro({
+  name,
+  county,
+  raters,
+  countyWide,
+}: {
+  name: string
+  county: string
+  raters: CityRaters
+  countyWide: boolean
+}): CityIntro {
+  const { count } = raters
+  return {
+    count:
+      count === 0
+        ? `No rater in this directory names ${name} in its service area yet.`
+        : count === 1
+          ? `1 rater in this directory names ${name} in its service area.`
+          : `${count} raters in this directory name ${name} in their service area.`,
+    services: count === 0 ? null : servicesSentence(raters),
+    location: `${name} is in ${county} County`,
+    pointer: count === 0 && countyWide ? 'Raters who cover the whole county are listed below.' : null,
+  }
+}

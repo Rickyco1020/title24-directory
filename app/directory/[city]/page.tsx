@@ -1,10 +1,16 @@
 import { notFound } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { CITIES } from '@/lib/california-data'
-import { zonesForCity, zoneCallout } from '@/lib/climate-zones'
+import { cityZonesAreExact, zonesForCity, zoneCallout } from '@/lib/climate-zones'
 import { absoluteUrl } from '@/lib/site'
 import { escapeForJsonLd } from '@/lib/security'
-import { PLACE_CARD_LIMIT, cityHasListings, placeListingCounts } from '@/lib/rater-counts'
+import {
+  PLACE_CARD_LIMIT,
+  cityIsIndexable,
+  placeListingCounts,
+  tallyCitySpecific,
+} from '@/lib/rater-counts'
+import { cityDescription, cityIntro, cityTitle } from '@/lib/city-copy'
 import RaterCard from '@/components/RaterCard'
 import Breadcrumb from '@/components/Breadcrumb'
 import ZoneSheet from '@/components/ZoneSheet'
@@ -22,39 +28,32 @@ export async function generateStaticParams() {
 // live immediately via a deploy.
 export const revalidate = 86400
 
-// Google truncates a <title> around 60 characters, and the layout appends
-// " | Title 24 Directory" — 21 of them. Two of the 472 cities (Rancho Santa
-// Margarita, Rolling Hills Estates) run past that line once ", CA" is attached,
-// and a truncated title costs the city name or the brand. Those two drop the
-// ", CA" instead: the state is still in the description, the heading and the
-// URL. Every other city keeps the title it is already indexed under.
-const TITLE_BUDGET = 60 - ' | Title 24 Directory'.length
-
-function cityTitle(name: string): string {
-  const withState = `HERS Raters in ${name}, CA`
-  return withState.length <= TITLE_BUDGET ? withState : `HERS Raters in ${name}`
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ city: string }> }): Promise<Metadata> {
   const { city: citySlug } = await params
   const city = CITIES.find(c => c.slug === citySlug)
   if (!city) return {}
-  const hasListings = cityHasListings(await placeListingCounts(), city.slug)
+  const counts = await placeListingCounts()
+  // A city missing from a tally that did load has no raters naming it. A tally
+  // that failed to load says nothing, so the copy claims no number.
+  const raters = counts && (counts.citySpecific.get(city.slug) ?? tallyCitySpecific([]))
   return {
-    title: cityTitle(city.name),
-    description: `Find certified HERS raters, ECC raters, and Title 24 acceptance testers in ${city.name}, California.`,
+    title: cityTitle(city.name, raters?.count ?? 0, raters?.services.get('hers') ?? 0),
+    description: cityDescription({
+      name: city.name,
+      county: city.county,
+      zones: zonesForCity(city.slug, city.county_slug),
+      zonesAreCountys: !cityZonesAreExact(city.slug, city.county_slug),
+      raters,
+      countyWide: (counts?.cities.get(city.slug) ?? 0) > (raters?.count ?? 0),
+    }),
     alternates: { canonical: absoluteUrl(`/directory/${city.slug}`) },
-    // 64 city and 24 county pages currently render zero listings, which makes
-    // them ~95% identical to each other: the only per-page variables are the
-    // place name and the county roll-up. Google's thin-content and doorway
-    // classifiers are built for exactly that shape, and the risk is site-wide —
-    // a large block of near-duplicate URLs can suppress the good ones. So a
-    // place with nothing to list is kept (it is an honest landing page with a
-    // real CTA, and it is one listing away from being useful) but asks not to
-    // be indexed. `follow` is left on so the links out to the county and the
-    // rest of the directory still carry equity. app/sitemap.ts drops the same
-    // places using the same helper, so the sitemap and the page never disagree.
-    ...(hasListings ? {} : { robots: { index: false, follow: true } }),
+    // Indexable only when a rater names this city. Without one, all the page has
+    // is the county's roster, the same as every other such city in the county,
+    // and a large block of near-duplicate URLs can hold back the good ones. The
+    // page stays live for visitors, and `follow` keeps its links carrying
+    // equity. app/sitemap.ts drops the same cities using the same helper, so the
+    // sitemap and the page never disagree.
+    ...(cityIsIndexable(counts, city.slug) ? {} : { robots: { index: false, follow: true } }),
   }
 }
 
@@ -68,10 +67,11 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   // Tustin were byte-identical pages, each claiming to list raters "serving"
   // that one city, and each contradicting what /directory?q=Irvine returned.
   //
-  // Now: raters who name this city explicitly, plus raters who cover the whole
-  // county (they do serve the city — they just haven't singled it out). The two
-  // are shown as separate groups so the page is honest about which is which,
-  // and so it differs from its neighbours.
+  // Now: raters who name this city explicitly lead the page, with full cards.
+  // Raters who cover the whole county do serve the city, they just haven't
+  // singled it out, so they follow in a collapsed list of short cards. Only the
+  // first group is counted as this city's, here, in the metadata and in the
+  // ItemList.
   //
   // Two queries rather than one OR'd query, and both bounded. The union used to
   // come back whole and get split in JavaScript, which meant the page fetched
@@ -108,14 +108,14 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   const cityIds = new Set(listsCity.map(r => r.id))
   const countyOnly = (countyRes.data ?? []).filter(r => !cityIds.has(r.id))
 
-  // Totals for the header and the "there are more" lines.
+  // Totals for the second tier and the "there are more" lines.
   //
-  // The union total comes from placeListingCounts() rather than from these two
-  // queries: `cities` there is already the count of raters who name this city OR
-  // cover its county, deduplicated, and it is the same number the noindex rule
-  // and the sitemap decide on. Adding the two query counts instead would
-  // double-count anyone who is in both groups, and the page would then disagree
-  // with the sitemap about whether it has anything on it.
+  // The union total is never shown. It says whether anyone covers the city at
+  // all, and how many are left for the county-wide group. It comes from
+  // placeListingCounts() rather than from these two queries: `cities` there is
+  // already the count of raters who name this city OR cover its county,
+  // deduplicated. Adding the two query counts instead would double-count anyone
+  // who is in both groups.
   //
   // Everything falls back to what was actually fetched. A page that rendered
   // nothing must not claim a roster it is not showing, so a failed query reads
@@ -127,8 +127,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   // ones — they are the reason this page is not its neighbour.
   const listsCityTotal = Math.max(cityRes.count ?? listsCity.length, listsCity.length)
   // |county-only| = |union| − |names the city|, exactly: county-only is defined
-  // as the union minus that group. So this stays consistent with the header
-  // without a third query.
+  // as the union minus that group. So this needs no third query.
   const countyOnlyTotal = Math.max(unionTotal - listsCityTotal, countyOnly.length)
 
   const shownCountyOnly = countyOnly.slice(0, Math.max(PLACE_CARD_LIMIT - listsCity.length, 0))
@@ -140,6 +139,23 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   // which case the hero redlines the county alone and claims nothing.
   const zones = zonesForCity(city.slug, city.county_slug)
   const callout = zoneCallout(zones)
+  // The county's set is a wider claim than the city's, so the copy names whose
+  // zones they are.
+  const zonesAreExact = cityZonesAreExact(city.slug, city.county_slug)
+
+  // The tally covers every rater naming the city; the rows stop at the cap. So
+  // the tally describes the group whenever the two agree on its size.
+  const tallied = placeCounts?.citySpecific.get(city.slug)
+  const cityRaters =
+    tallied?.count === listsCityTotal
+      ? tallied
+      : { ...tallyCitySpecific(listsCity), count: listsCityTotal }
+  const intro = cityIntro({
+    name: city.name,
+    county: city.county,
+    raters: cityRaters,
+    countyWide: countyOnlyTotal > 0,
+  })
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -152,9 +168,27 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     ],
   }
 
+  // The first tier only, in the order it is drawn. No list at all when it is
+  // empty: a list of county-wide raters would be the county page's list.
+  const itemList = listsCity.length > 0 && {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `Title 24 raters serving ${city.name}, California`,
+    numberOfItems: listsCityTotal,
+    itemListElement: listsCity.map((r, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: r.business_name,
+      url: absoluteUrl(`/directory/rater/${r.id}`),
+    })),
+  }
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(jsonLd) }} />
+      {itemList && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(itemList) }} />
+      )}
 
       <ZoneSheet activeZones={zones} activeCounty={city.county_slug} linkZones>
         <Breadcrumb items={[
@@ -168,20 +202,20 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           Title 24 raters in <span className="marked">{city.name}</span>.
         </h1>
         <p className="mt-4 max-w-[50ch] text-[0.98rem] leading-relaxed">
-          Certified compliance professionals serving {city.name} and the wider {city.county} County
-          area
+          {intro.count} {intro.services && `${intro.services} `}
+          {intro.location}
           {zones.length > 0 && (
             <>
-              , in CEC <ZoneLinks zones={zones} />
+              {zonesAreExact ? ', in' : ', which spans'} CEC <ZoneLinks zones={zones} />
             </>
           )}
-          .
+          .{intro.pointer && ` ${intro.pointer}`}
         </p>
 
         <dl className="title-block mt-7">
           <div>
-            <dt className="t-label">Raters</dt>
-            <dd className="mt-0.5 font-bold text-ink">{unionTotal}</dd>
+            <dt className="t-label">City-specific raters</dt>
+            <dd className="mt-0.5 font-bold text-ink">{listsCityTotal}</dd>
           </div>
           <div>
             <dt className="t-label">County</dt>
@@ -189,7 +223,9 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           </div>
           {callout && (
             <div>
-              <dt className="t-label">{zones.length > 1 ? 'Climate zones' : 'Climate zone'}</dt>
+              <dt className="t-label">
+                {zonesAreExact ? 'Climate' : 'County climate'} {zones.length > 1 ? 'zones' : 'zone'}
+              </dt>
               <dd className="mt-0.5 font-bold text-ink">{callout}</dd>
             </div>
           )}
@@ -199,56 +235,74 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
       <div className="mx-auto max-w-7xl px-4 pb-20 pt-12 sm:px-6 lg:px-8">
         {unionTotal > 0 ? (
           <>
-            {listsCity.length > 0 && (
-              <section className="mb-12">
-                <h2 className="text-lg font-bold">Raters listing {city.name} specifically</h2>
-                <p className="mt-1.5 mb-5 text-sm">
-                  {listsCityTotal} rater{listsCityTotal !== 1 ? 's' : ''} name {city.name} in their
-                  service area.
-                  {listsCityCapped && ` Showing the first ${listsCity.length}.`}
+            <section className="mb-12">
+              <h2 className="text-lg font-bold">Serving {city.name}</h2>
+              {listsCity.length > 0 ? (
+                <>
+                  {listsCityCapped && (
+                    <p className="mt-1.5 text-sm">
+                      Showing the first {listsCity.length} of {listsCityTotal}.
+                    </p>
+                  )}
+                  <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+                    {listsCity.map(r => <RaterCard key={r.id} rater={r} />)}
+                  </div>
+                </>
+              ) : (
+                <p className="mt-1.5 text-sm">No city-specific listings yet.</p>
+              )}
+              {listsCityCapped && (
+                <p className="mt-6 text-sm">
+                  <Link
+                    href={`/directory?q=${encodeURIComponent(city.name)}`}
+                    className="font-semibold text-accent underline decoration-accent-rule underline-offset-4 hover:decoration-accent"
+                  >
+                    See all {listsCityTotal} raters serving {city.name} →
+                  </Link>
                 </p>
-                <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                  {listsCity.map(r => <RaterCard key={r.id} rater={r} />)}
-                </div>
-                {listsCityCapped && (
-                  <p className="mt-6 text-sm">
-                    <Link
-                      href={`/directory?q=${encodeURIComponent(city.name)}`}
-                      className="font-semibold text-accent underline decoration-accent-rule underline-offset-4 hover:decoration-accent"
-                    >
-                      See all {listsCityTotal} raters serving {city.name} →
-                    </Link>
-                  </p>
-                )}
-              </section>
-            )}
+              )}
+            </section>
 
+            {/* Closed when the city has raters of its own, open when this list
+                is all there is to show. Either way it is in the HTML, so its
+                links work without JavaScript. */}
             {countyOnlyTotal > 0 && (
-              <section>
-                <h2 className="text-lg font-bold">
-                  {listsCity.length > 0 ? `Also serving ${city.name}` : `Serving ${city.name}`}
-                </h2>
-                <p className="mt-1.5 mb-5 text-sm">
-                  {countyOnlyTotal} rater{countyOnlyTotal !== 1 ? 's' : ''} cover
-                  {countyOnlyTotal === 1 ? 's' : ''} all of {city.county} County.
-                  {countyOnlyCapped && ` Showing ${shownCountyOnly.length}.`}
-                </p>
+              <details className="group border-t border-rule pt-5" open={listsCity.length === 0}>
+                <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-1 [&::-webkit-details-marker]:hidden">
+                  <span
+                    aria-hidden="true"
+                    className="text-sm text-muted transition-transform duration-150 group-open:rotate-90"
+                  >
+                    ›
+                  </span>
+                  <h2 className="text-[0.95rem] font-semibold">
+                    Also serving {city.county} County
+                  </h2>
+                  <span className="text-sm text-muted">
+                    {countyOnlyTotal} county-wide rater{countyOnlyTotal !== 1 ? 's' : ''}
+                    {countyOnlyCapped && `, showing ${shownCountyOnly.length}`}
+                  </span>
+                </summary>
                 {shownCountyOnly.length > 0 && (
-                  <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                    {shownCountyOnly.map(r => <RaterCard key={r.id} rater={r} />)}
+                  <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    {shownCountyOnly.map(r => <RaterCard key={r.id} rater={r} compact />)}
                   </div>
                 )}
-                {countyOnlyCapped && (
-                  <p className="mt-6 text-sm">
-                    <Link
-                      href={`/directory?county=${city.county_slug}`}
-                      className="font-semibold text-accent underline decoration-accent-rule underline-offset-4 hover:decoration-accent"
-                    >
-                      See all {countyOnlyTotal} raters covering {city.county} County →
-                    </Link>
-                  </p>
-                )}
-              </section>
+                <p className="mt-5 text-sm">
+                  <Link
+                    href={
+                      countyOnlyCapped
+                        ? `/directory?county=${city.county_slug}`
+                        : `/directory/county/${city.county_slug}`
+                    }
+                    className="font-semibold text-accent underline decoration-accent-rule underline-offset-4 hover:decoration-accent"
+                  >
+                    {countyOnlyCapped
+                      ? `See all raters covering ${city.county} County →`
+                      : `Full listings for ${city.county} County →`}
+                  </Link>
+                </p>
+              </details>
             )}
           </>
         ) : (

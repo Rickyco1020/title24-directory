@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { supabase } from '@/lib/supabase'
 import { CITIES } from '@/lib/california-data'
+import { displayServices } from '@/lib/categories'
 
 /**
  * How many listing cards a city or county page will draw before it stops and
@@ -16,12 +17,35 @@ import { CITIES } from '@/lib/california-data'
  */
 export const PLACE_CARD_LIMIT = 50
 
+/** The raters who name one city in their own service area. */
+export type CitySpecific = {
+  count: number
+  /** Current category value -> how many of those raters offer it. */
+  services: Map<string, number>
+}
+
 /** How many listings each place page will actually render. */
 export type PlaceCounts = {
   /** City slug -> raters the city page shows: city-specific plus county-wide. */
   cities: Map<string, number>
   /** County slug -> raters the county page shows. */
   counties: Map<string, number>
+  /**
+   * City slug -> only the raters naming that city. This is the number a city
+   * page may call its own, and the one that decides whether it is indexable.
+   */
+  citySpecific: Map<string, CitySpecific>
+}
+
+/** Tally the services of a group of raters, retired aliases collapsed. */
+export function tallyCitySpecific(rows: readonly { services: string[] | null }[]): CitySpecific {
+  const services = new Map<string, number>()
+  for (const row of rows) {
+    for (const service of displayServices(row.services)) {
+      services.set(service, (services.get(service) ?? 0) + 1)
+    }
+  }
+  return { count: rows.length, services }
 }
 
 // Cities grouped by county once, at module load. A rater who covers a county
@@ -46,7 +70,8 @@ const CITY_SLUGS_BY_COUNTY: Map<string, string[]> = (() => {
  *     (`app/directory/county/[county]/page.tsx` — `.contains(...)`)
  *   - city: raters whose `cities_served` names the city, PLUS raters covering
  *     its county, counted once each
- *     (`app/directory/[city]/page.tsx` — the `.or(cities_served.cs / counties_served.cs)` filter)
+ *     (`app/directory/[city]/page.tsx` — both of its tiers together)
+ *   - citySpecific: the first of those two groups alone, the page's lead tier
  *
  * Null on failure rather than an empty map, so callers decide for themselves
  * what "no data" means. Wrapped in React `cache` so a page that needs the counts
@@ -55,15 +80,25 @@ const CITY_SLUGS_BY_COUNTY: Map<string, string[]> = (() => {
 export const placeListingCounts = cache(async (): Promise<PlaceCounts | null> => {
   const { data, error } = await supabase
     .from('raters')
-    .select('cities_served, counties_served')
+    .select('cities_served, counties_served, services')
     .in('status', ['approved', 'featured'])
   if (error || !data) return null
 
-  const rows = data as { cities_served: string[] | null; counties_served: string[] | null }[]
+  const rows = data as {
+    cities_served: string[] | null
+    counties_served: string[] | null
+    services: string[] | null
+  }[]
   const cities = new Map<string, number>()
   const counties = new Map<string, number>()
+  const naming = new Map<string, typeof rows>()
 
   for (const row of rows) {
+    for (const citySlug of new Set(row.cities_served ?? [])) {
+      const list = naming.get(citySlug)
+      if (list) list.push(row)
+      else naming.set(citySlug, [row])
+    }
     // A rater listing both a city and its county must count once for that city,
     // exactly as the page's OR filter returns the row once — hence the set.
     const citiesCovered = new Set<string>(row.cities_served ?? [])
@@ -77,10 +112,18 @@ export const placeListingCounts = cache(async (): Promise<PlaceCounts | null> =>
       cities.set(citySlug, (cities.get(citySlug) ?? 0) + 1)
     }
   }
-  return { cities, counties }
+  const citySpecific = new Map([...naming].map(([slug, list]) => [slug, tallyCitySpecific(list)]))
+  return { cities, counties, citySpecific }
 })
 
 /**
+ * A city page is indexable only when at least one rater names that city.
+ *
+ * County-wide coverage does not count. It puts the same roster on every city
+ * page in the county, which is what made those pages near-duplicates of the
+ * county page and of each other. Such a page stays live for visitors, asks not
+ * to be indexed, and is left out of the sitemap.
+ *
  * Why "no data" counts as "no listings" here.
  *
  * These two predicates decide whether a place page is indexable and whether it
@@ -95,8 +138,8 @@ export const placeListingCounts = cache(async (): Promise<PlaceCounts | null> =>
  * noindex and drops them from the sitemap until the next successful pass; both
  * are self-healing, and `noindex, follow` keeps link equity flowing either way.
  */
-export function cityHasListings(counts: PlaceCounts | null, citySlug: string): boolean {
-  return (counts?.cities.get(citySlug) ?? 0) > 0
+export function cityIsIndexable(counts: PlaceCounts | null, citySlug: string): boolean {
+  return (counts?.citySpecific.get(citySlug)?.count ?? 0) >= 1
 }
 
 export function countyHasListings(counts: PlaceCounts | null, countySlug: string): boolean {
