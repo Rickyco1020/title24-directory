@@ -16,7 +16,7 @@ The biggest visible change is a name. Under the 2025 code the field verification
 
 ## Heat Pumps Keep Moving Toward the Baseline
 
-The 2022 code made heat pumps the baseline for new single-family homes, for space heating, water heating or both depending on climate zone. The 2025 code goes further: for new single-family homes, the baseline is now a heat pump for both space heating and water heating in every climate zone. For additions, when an additional water heater is installed as part of the addition, it generally has to be a heat pump water heater (small additions of 500 square feet or less also have an electric point-of-use option), and the gas tankless option the 2022 code allowed is gone. Gas equipment is still allowed in many situations, particularly when you are replacing existing gas equipment in an alteration, but in new work you generally have to compensate for it with other efficiency measures.
+The 2022 code made heat pumps the baseline for new single-family homes, for space heating or water heating depending on climate zone. The 2025 code goes further: for new single-family homes, the baseline is now a heat pump for both space heating and water heating in every climate zone. For additions, when an additional water heater is installed as part of the addition, it generally has to be a heat pump water heater (small additions of 500 square feet or less also have an electric point-of-use option), and the gas tankless option the 2022 code allowed is gone. Gas equipment is still allowed in many situations, particularly when you are replacing existing gas equipment in an alteration, but in new work you generally have to compensate for it with other efficiency measures.
 
 ## HVAC Sizing and Load Calculations
 
