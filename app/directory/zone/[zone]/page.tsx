@@ -3,12 +3,15 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { countyName } from '@/lib/california-data'
 import { countiesForZone } from '@/lib/climate-zones'
-import { ratersByCounty, ratersInZone } from '@/lib/rater-counts'
+import { PLACE_CARD_LIMIT, ratersByCounty, ratersInZone } from '@/lib/rater-counts'
 import { CZ_NUMBERS } from '@/lib/zone-map'
 import Breadcrumb from '@/components/Breadcrumb'
+import RaterCard from '@/components/RaterCard'
 import ZoneSheet from '@/components/ZoneSheet'
 import { absoluteUrl } from '@/lib/site'
 import { escapeForJsonLd } from '@/lib/security'
+import { itemListJsonLd } from '@/lib/schema'
+import { supabase, type Rater } from '@/lib/supabase'
 
 export const revalidate = 86400
 
@@ -37,6 +40,48 @@ export async function generateMetadata({
 /** The ruled cell of counties and cities. Same grid the homepage used to use. */
 function CellGrid({ children }: { children: React.ReactNode }) {
   return <ul className="cell-grid mt-5 sm:grid-cols-2 lg:grid-cols-4">{children}</ul>
+}
+
+/**
+ * Raters covering any county the zone reaches, and the ItemList describing the
+ * same cards. Listings record counties, not zones, so the copy claims a county
+ * and never the zone. Same order and cap as the county pages.
+ */
+async function ZoneRaters({
+  zone,
+  countySlugs,
+  total,
+}: {
+  zone: string
+  countySlugs: string[]
+  total: number | null
+}) {
+  if (!countySlugs.length) return null
+  const { data } = await supabase
+    .from('raters')
+    .select('*')
+    .in('status', ['approved', 'featured'])
+    .overlaps('counties_served', countySlugs)
+    .order('status', { ascending: false })
+    .order('id', { ascending: true })
+    .range(0, PLACE_CARD_LIMIT - 1)
+  const raters: Rater[] = data ?? []
+  if (!raters.length) return null
+
+  return (
+    <section className="mt-14">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(itemListJsonLd(raters)) }} />
+      <h2 className="text-lg font-bold">Raters covering counties in climate zone {zone}</h2>
+      <p className="mt-1.5 mb-5 max-w-[68ch] text-sm">
+        Each one covers at least one county in this zone, not necessarily the whole zone. Check the
+        counties on the listing before you call.
+        {total !== null && total > raters.length && ` Showing the first ${raters.length} of ${total}.`}
+      </p>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        {raters.map(rater => <RaterCard key={rater.id} rater={rater} />)}
+      </div>
+    </section>
+  )
 }
 
 export default async function ZonePage({ params }: { params: Promise<{ zone: string }> }) {
@@ -151,6 +196,8 @@ export default async function ZonePage({ params }: { params: Promise<{ zone: str
             No California county in the directory maps to this zone yet.
           </p>
         )}
+
+        <ZoneRaters zone={zone} countySlugs={[...full, ...partial]} total={raterCount} />
 
         {/* Sixteen zones, every one a click from every other. Also how a
             crawler reaches the zones nobody links to from the map. */}

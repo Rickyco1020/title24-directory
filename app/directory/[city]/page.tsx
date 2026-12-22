@@ -4,6 +4,7 @@ import { CITIES } from '@/lib/california-data'
 import { zonesForCity, zoneCallout } from '@/lib/climate-zones'
 import { absoluteUrl } from '@/lib/site'
 import { escapeForJsonLd } from '@/lib/security'
+import { itemListJsonLd } from '@/lib/schema'
 import { PLACE_CARD_LIMIT, cityHasListings, placeListingCounts } from '@/lib/rater-counts'
 import RaterCard from '@/components/RaterCard'
 import Breadcrumb from '@/components/Breadcrumb'
@@ -132,6 +133,8 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   const countyOnlyTotal = Math.max(unionTotal - listsCityTotal, countyOnly.length)
 
   const shownCountyOnly = countyOnly.slice(0, Math.max(PLACE_CARD_LIMIT - listsCity.length, 0))
+  // Both groups in the order they are drawn, for the ItemList.
+  const shownRaters = [...listsCity, ...shownCountyOnly]
   const listsCityCapped = listsCityTotal > listsCity.length
   const countyOnlyCapped = countyOnlyTotal > shownCountyOnly.length
 
@@ -155,6 +158,9 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(jsonLd) }} />
+      {shownRaters.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(itemListJsonLd(shownRaters)) }} />
+      )}
 
       <ZoneSheet activeZones={zones} activeCounty={city.county_slug} linkZones>
         <Breadcrumb items={[

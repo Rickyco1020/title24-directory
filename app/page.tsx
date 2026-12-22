@@ -23,19 +23,36 @@ export const metadata: Metadata = {
 // WebSite + SearchAction: tells Google the directory's own search exists, and
 // where to send a query. Points at the same /directory?q= route the hero form
 // submits to, so the sitelinks searchbox lands on a real result page.
-const websiteJsonLd = {
+//
+// One graph so the site can name its publisher by @id instead of describing the
+// organization twice. No sameAs: there are no social profiles to point at.
+const ORGANIZATION_ID = absoluteUrl('/#organization')
+
+const siteJsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'Title 24 Directory',
-  url: absoluteUrl('/'),
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: {
-      '@type': 'EntryPoint',
-      urlTemplate: absoluteUrl('/directory?q={search_term_string}'),
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': ORGANIZATION_ID,
+      name: 'Title 24 Directory',
+      url: absoluteUrl('/'),
+      logo: absoluteUrl('/icon.png'),
     },
-    'query-input': 'required name=search_term_string',
-  },
+    {
+      '@type': 'WebSite',
+      name: 'Title 24 Directory',
+      url: absoluteUrl('/'),
+      publisher: { '@id': ORGANIZATION_ID },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: absoluteUrl('/directory?q={search_term_string}'),
+        },
+        'query-input': 'required name=search_term_string',
+      },
+    },
+  ],
 }
 
 // Real numbers or none. The old hero advertised "4 service types" and
@@ -134,7 +151,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(websiteJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(siteJsonLd) }} />
 
       <ZoneSheet linkZones>
         <h1 className="max-w-[16ch] text-[clamp(1.9rem,4.6vw,3rem)] font-bold leading-[1.04]">

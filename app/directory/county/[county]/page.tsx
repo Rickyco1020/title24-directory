@@ -10,6 +10,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { absoluteUrl } from '@/lib/site'
 import { escapeForJsonLd } from '@/lib/security'
+import { itemListJsonLd } from '@/lib/schema'
 import { PLACE_CARD_LIMIT, countyHasListings, placeListingCounts } from '@/lib/rater-counts'
 
 export async function generateStaticParams() {
@@ -104,6 +105,9 @@ export default async function CountyPage({ params }: { params: Promise<{ county:
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(jsonLd) }} />
+      {shown.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(itemListJsonLd(shown)) }} />
+      )}
 
       <ZoneSheet activeZones={zones} activeCounty={countySlug} linkZones>
         <Breadcrumb items={[

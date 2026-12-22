@@ -1,12 +1,14 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Breadcrumb from '@/components/Breadcrumb'
+import FaqSection from '@/components/FaqSection'
 import type { Metadata } from 'next'
 import { absoluteUrl } from '@/lib/site'
 import { truncateForMeta } from '@/lib/format'
 import { escapeForJsonLd } from '@/lib/security'
+import type { Faq } from '@/lib/faqs'
 
-const articles: Record<string, { title: string; seoTitle: string; description: string; tags: string[]; content: string }> = {
+const articles: Record<string, { title: string; seoTitle: string; description: string; tags: string[]; content: string; faqs?: Faq[] }> = {
   'what-is-a-hers-rater': {
     title: 'What is a HERS Rater? (And When Do You Need One)',
     seoTitle: 'What Is a HERS Rater in California',
@@ -495,6 +497,7 @@ export default async function ResourceArticlePage({ params }: { params: Promise<
               </section>
             )
           })}
+          <FaqSection faqs={article.faqs ?? []} heading="Frequently asked questions" />
         </div>
       </article>
 
