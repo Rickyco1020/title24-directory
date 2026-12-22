@@ -14,6 +14,8 @@ export function createServiceClient() {
 
 export type Rater = {
   id: string
+  /** Public URL segment. Set by migration 007; absent before it runs. */
+  slug?: string | null
   created_at: string
   status: 'pending' | 'approved' | 'featured'
   business_name: string
