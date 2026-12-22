@@ -1,15 +1,16 @@
 /**
  * When each resource guide was first published and last edited.
  *
- * The guides live as a literal in `app/resources/[slug]/page.tsx` with no dates
- * of their own, so the sitemap used to stamp all of them with the build time —
- * a lastmod that changed on every deploy whether or not a word had. These dates
- * were read out of the git history of that file, per article body, on
- * 2026-11-19, and are the only source `app/sitemap.ts` uses for /resources.
+ * The guides themselves are in `lib/resources/`, one file per slug, and carry no
+ * dates of their own. These are the only source of them: the byline and Article
+ * schema on `/resources/<slug>` print them, and `app/sitemap.ts` uses `updated`
+ * as the lastmod. The first set was read out of git history, per article body,
+ * on 2026-11-19, because a sitemap stamped with the build time changed on every
+ * deploy whether or not a word had.
  *
  * Editing a guide? Bump its `updated` here in the same commit. Adding one? Add
- * its slug here, or it will not be in the sitemap at all — the sitemap lists
- * exactly the slugs in this map.
+ * its slug here too: the page needs the dates and the sitemap lists exactly the
+ * slugs in this map. `lib/article-text.test.ts` fails if the two disagree.
  */
 export const RESOURCE_DATES: Record<string, { published: string; updated: string }> = {
   'what-is-a-hers-rater': { published: '2026-03-07', updated: '2026-08-29' },
