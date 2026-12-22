@@ -4,7 +4,7 @@ import { CZ_NUMBERS } from '@/lib/zone-map'
 import { countiesForZone } from '@/lib/climate-zones'
 import { SITE_URL } from '@/lib/site'
 import { supabase } from '@/lib/supabase'
-import { cityHasListings, countyHasListings, placeListingCounts } from '@/lib/rater-counts'
+import { cityIsIndexable, countyHasListings, placeListingCounts } from '@/lib/rater-counts'
 import { RESOURCE_DATES } from '@/lib/resource-dates'
 import { LEGAL_UPDATED } from '@/lib/legal-dates'
 
@@ -122,13 +122,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const citySlug of citiesCovered) bump(cityDates, citySlug, date)
   }
 
-  // A place with no listings is asked not to be indexed by its own
-  // generateMetadata, so listing it here would be a sitemap contradicting the
-  // page it points at. Same helper as the two page files, so the two decisions
-  // cannot drift apart.
+  // A county with no listings, or a city no rater names, is asked not to be
+  // indexed by its own generateMetadata, so listing it here would be a sitemap
+  // contradicting the page it points at. Same helpers as the two page files, so
+  // the two decisions cannot drift apart.
   const counts = await placeListingCounts()
 
-  const cityPages = CITIES.filter(city => cityHasListings(counts, city.slug)).map(city =>
+  const cityPages = CITIES.filter(city => cityIsIndexable(counts, city.slug)).map(city =>
     entry(`/directory/${city.slug}`, 'weekly', 0.7, cityDates.get(city.slug)),
   )
 

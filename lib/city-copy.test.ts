@@ -1,0 +1,95 @@
+// Regression suite for the per-city copy.
+//
+// Run: npx tsx lib/city-copy.test.ts   (from the repo root)
+//
+// Same shape as place-match.test.ts: no framework, no database, and the length
+// limits are checked against every real city name.
+
+import { CITIES } from './california-data'
+import { zonesForCity } from './climate-zones'
+import { TITLE_BUDGET, cityDescription, cityIntro, cityTitle } from './city-copy'
+
+let passed = 0
+const failures: string[] = []
+
+function same(name: string, got: unknown, want: unknown) {
+  if (got === want) passed++
+  else failures.push(`${name}\n      got  ${JSON.stringify(got)}\n      want ${JSON.stringify(want)}`)
+}
+
+function check(name: string, cond: boolean, detail = '') {
+  if (cond) passed++
+  else failures.push(`${name}${detail ? ` — ${detail}` : ''}`)
+}
+
+const raters = (count: number, services: Record<string, number> = {}) => ({
+  count,
+  services: new Map(Object.entries(services)),
+})
+
+// ---- titles ------------------------------------------------------------
+
+same('no raters, no number', cityTitle('Avalon', 0, 0), 'HERS Raters in Avalon, CA')
+same('one HERS rater', cityTitle('Avalon', 1, 1), '1 HERS Rater in Avalon, CA')
+same('all HERS', cityTitle('Avalon', 3, 3), '3 HERS Raters in Avalon, CA')
+same('some HERS', cityTitle('Irvine', 8, 5), '8 HERS/Title 24 Raters in Irvine, CA')
+same('some HERS, no room for the state', cityTitle('Los Angeles', 8, 4), '8 HERS/Title 24 Raters in Los Angeles')
+same('some HERS, no room for both kinds', cityTitle('Rancho Cucamonga', 2, 1), '2 Title 24 Raters in Rancho Cucamonga')
+same('no HERS', cityTitle('Fresno', 6, 0), '6 Title 24 Raters in Fresno, CA')
+same('no room for the state', cityTitle('Rancho Santa Margarita', 2, 2), '2 HERS Raters in Rancho Santa Margarita')
+same('no room for the count', cityTitle('Rancho Santa Margarita', 12, 12), 'HERS Raters in Rancho Santa Margarita')
+
+// ---- intro -------------------------------------------------------------
+
+const intro = (r: ReturnType<typeof raters>, countyWide = true) =>
+  cityIntro({ name: 'Avalon', county: 'Los Angeles', raters: r, countyWide })
+
+same('intro, none', intro(raters(0)).count, 'No rater in this directory names Avalon in its service area yet.')
+same('intro, none, pointer', intro(raters(0)).pointer, 'Raters who cover the whole county are listed below.')
+same('intro, none, nobody county-wide', intro(raters(0), false).pointer, null)
+same('intro, one', intro(raters(1)).count, '1 rater in this directory names Avalon in its service area.')
+same('intro, many', intro(raters(8)).count, '8 raters in this directory name Avalon in their service area.')
+same('intro, many, no pointer', intro(raters(8)).pointer, null)
+same('services, unrecorded', intro(raters(2)).services, null)
+same('services, one rater', intro(raters(1, { commissioning: 1, hers: 1 })).services, 'It offers HERS / ECC field verification and commissioning.')
+same('services, both alike', intro(raters(2, { hers: 2 })).services, 'Both offer HERS / ECC field verification.')
+same('services, all alike', intro(raters(6, { acceptance_testing: 6 })).services, 'All 6 offer acceptance testing.')
+same(
+  'services, mixed, most common first',
+  intro(raters(8, { hers: 2, acceptance_testing: 7 })).services,
+  'Most common services: acceptance testing (7 of 8) and HERS / ECC field verification (2 of 8).',
+)
+same('services, one kind, not all', intro(raters(4, { hers: 3 })).services, 'Most common service: HERS / ECC field verification (3 of 4).')
+
+// ---- every real city, worst case ----------------------------------------
+
+const everything = { hers: 12, acceptance_testing: 11, commissioning: 10 }
+for (const city of CITIES) {
+  const zones = zonesForCity(city.slug, city.county_slug)
+  const base = { name: city.name, county: city.county, zones }
+
+  for (const [count, hers] of [[0, 0], [1, 1], [1, 0], [12, 12], [12, 5], [12, 0]]) {
+    const title = cityTitle(city.name, count, hers)
+    check(`"${city.name}" title fits`, title.length <= TITLE_BUDGET, title)
+    check(`"${city.name}" title keeps the city`, title.includes(city.name), title)
+    check(`"${city.name}" claims HERS only when all are`, count === hers || !/\d HERS Rater/.test(title), title)
+  }
+
+  const full = cityDescription({ ...base, raters: raters(12, everything), countyWide: true })
+  check(`"${city.name}" description fits`, full.length <= 155, `${full.length}: ${full}`)
+  check(`"${city.name}" description leads with the count`, full.startsWith('12 Title 24 raters name '), full)
+  check(`"${city.name}" description keeps the services`, full.includes('commissioning'), full)
+
+  for (const countyWide of [true, false]) {
+    const none = cityDescription({ ...base, raters: raters(0), countyWide })
+    check(`"${city.name}" zero description fits, no number`, none.length <= 155 && !/\d/.test(none), none)
+  }
+}
+
+console.log(`\n${passed} passed, ${failures.length} failed\n`)
+if (failures.length) {
+  console.log('FAILURES:')
+  for (const f of failures.slice(0, 60)) console.log(`  ✗ ${f}`)
+  process.exit(1)
+}
+console.log('All green.')

@@ -1,5 +1,7 @@
 'use server'
 import { createServiceClient } from '@/lib/supabase'
+import { CITIES } from '@/lib/california-data'
+import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createHash, timingSafeEqual } from 'crypto'
@@ -57,9 +59,25 @@ export async function updateRaterStatus(id: string, status: 'approved' | 'featur
   if (!(await isAuthenticated())) throw new Error('Not authorised')
 
   const supabase = createServiceClient()
+  // Read before the write: a rejected row is gone afterwards.
+  const { data: before } = await supabase
+    .from('raters')
+    .select('status, cities_served')
+    .eq('id', id)
+    .maybeSingle()
+
   if (status === 'rejected') {
     await supabase.from('raters').delete().eq('id', id)
   } else {
     await supabase.from('raters').update({ status }).eq('id', id)
   }
+
+  // A city page is indexable only while a published rater names the city, so
+  // this can flip it. The pages refresh daily and the sitemap hourly; refreshing
+  // both together keeps the sitemap from listing a page that still says noindex.
+  // Rejecting a listing that was never public changes neither.
+  if (!before || (status === 'rejected' && before.status === 'pending')) return
+  const named = new Set<string>((before.cities_served as string[] | null) ?? [])
+  for (const city of CITIES) if (named.has(city.slug)) revalidatePath(`/directory/${city.slug}`)
+  revalidatePath('/sitemap.xml')
 }
