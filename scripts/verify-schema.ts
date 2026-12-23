@@ -472,6 +472,7 @@ async function main() {
   }
 
   const empty = { city: 0, county: 0 }
+  let cityFaqs = 0
   for (const [kind, pages] of [['county', counties], ['city', cities]] as const) {
     for (const page of pages.values()) {
       const label = kind === 'city' ? 'City-specific raters' : 'Raters'
@@ -482,7 +483,12 @@ async function main() {
       expect('lists', count === own.length || (capped && count > own.length), `${page.path}: "${label}" says ${count}, ${own.length} such cards drawn`)
       expect('lists', listed[kind].has(page.path) === own.length > 0, `${page.path}: ${own.length} cards of its own, but ${listed[kind].has(page.path) ? 'in' : 'not in'} the sitemap`)
       checkBreadcrumb(page)
-      checkNodes(page, own.length ? ['BreadcrumbList', 'ItemList'] : ['BreadcrumbList'])
+      // A city named by enough raters answers a few questions from its own
+      // listings (lib/city-faq.ts). No county page does.
+      const faq = checkFaq(page)
+      if (faq) cityFaqs++
+      expect('faqs', !faq || (kind === 'city' && own.length > 0), `${page.path}: an FAQ on a ${kind} page with ${own.length} raters of its own`)
+      checkNodes(page, [...(own.length ? ['BreadcrumbList', 'ItemList'] : ['BreadcrumbList']), ...(faq ? ['FAQPage'] : [])])
       if (own.length) checkItemList(page, own, 'card', origin)
       if (!page.cards.length) {
         empty[kind]++
@@ -591,8 +597,8 @@ async function main() {
   results.pages.detail = `home, ${directory.size + filtered.size} directory, ${zones.size} zone, ${counties.size} county, ${cities.size} city, ${articles.size} article, ${raters.size} rater`
   results.nodes.detail = `no review or rating markup, ${empty.city} cities and ${empty.county} counties without raters`
   results.lists.detail = `${drawn} cards over ${directory.size} directory pages; zone lists hold ${zoneItems}`
-  results.faqs.detail = `${articleFaqs} of ${articles.size} articles and ${raterFaqs} of ${counts.length} rater pages show an FAQ`
-  expect('faqs', articleFaqs + raterFaqs, 'no page shows an FAQ, so no text was compared')
+  results.faqs.detail = `${articleFaqs} of ${articles.size} articles, ${raterFaqs} of ${counts.length} rater pages and ${cityFaqs} of ${cities.size} city pages show an FAQ`
+  expect('faqs', articleFaqs + raterFaqs + cityFaqs, 'no page shows an FAQ, so no text was compared')
   results.business.detail = `${withSite} of ${counts.length} rater pages have a website`
   results.links.detail = `${internal.size} distinct /directory links from ${counts.length} rater pages`
   results.headings.detail = `${counts.length} rater pages`
