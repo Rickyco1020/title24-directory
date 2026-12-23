@@ -68,6 +68,11 @@ check(
   where(h => /href="https?:\/\/(www\.)?t24studio\.com|t24 ?studio(?!\.com)/i.test(h)),
 )
 
+// Same pattern as the query at the end of supabase/009_field_services_descriptions.sql.
+const REPORT_WORK =
+  /CF-?1R|energy (modeling|analysis)|building modeling|manual j|title[ -]24 (and title 20 )?(energy )?(compliance )?(calculations|reports|documentation|reporting|analysis|consulting)/i
+check('no listing advertises CF1R, calculation or modeling work (needs migration 009)', raters.filter(p => REPORT_WORK.test(pages.get(p).html)))
+
 const sourceGuides = SOURCE_GUIDES.map(guide)
 check('sources on the 5 guides that carry them, nowhere else', differs(where(h => h.includes('data-module="sources"')), sourceGuides))
 check('sources link both CEC pages', sourceGuides.filter(p => !SOURCE_URLS.every(u => pages.get(p)?.html.includes(`href="${u}"`))))

@@ -1,0 +1,117 @@
+-- title24directory.com — listing descriptions advertise field services only
+--
+-- The directory covers field verification (CF3R), acceptance testing (NRCA),
+-- commissioning (NRCX) and air balancing. 21 descriptions that we wrote when
+-- seeding listings also advertised CF1R reports, Title 24 calculations, load
+-- calculations or energy modeling. This takes those words out and adds no claims.
+--
+-- Only seeded listings are touched: text a business submitted itself is theirs.
+-- A row whose description no longer contains the old wording is skipped, so this
+-- is safe to run twice, and safe if a listing has been edited since.
+--
+-- To undo, run the UPDATE again with old_text and new_text swapped in the
+-- SET and WHERE lines.
+--
+-- Run it before deploying, or allow a day for cached pages to refresh.
+
+BEGIN;
+
+UPDATE raters AS r
+   SET description = replace(r.description, e.old_text, e.new_text)
+  FROM (VALUES
+  -- sacramento-home-energy-rating-system-el-dorado-hills
+  ('07a39f5e-3ddb-4815-b274-dd74f02fd3d6',
+   'refrigerant testing, along with Title 24 and Title 20 compliance documentation. The company states it completes the forms required to open and close building permits and also performs energy audits',
+   'refrigerant testing. The company states it also performs energy audits'),
+  -- poppy-energy-llc-anaheim
+  ('0d5e7cf1-a817-4012-96e5-aa249fd11616',
+   'refrigerant charge testing, Title 24 compliance reporting and non-residential HERS rating',
+   'refrigerant charge testing and non-residential HERS rating'),
+  -- ss-energy-kern-county
+  ('188ddfe7-a264-402c-993a-804b3cb5e948',
+   'testing and verification along with Title 24 calculations and CF1R creation, including',
+   'testing and verification, including'),
+  -- energy-consult-llc-los-angeles-county
+  ('344cd84c-691f-4286-812b-843a53477dde',
+   'An energy consulting company producing residential and commercial Title 24 energy reports and compliance certificates, with HERS registration handled as part of the documentation process.',
+   'An energy consulting company that handles HERS registration.'),
+  -- br-energy-solutions-monterey
+  ('4a1b37dd-2a79-49d9-965f-c6b10b5b0ffe',
+   'providing Title 24 compliance documentation, HERS/ECC testing, Manual J/S/D HVAC design and CALGreen documentation',
+   'providing HERS/ECC testing and CALGreen documentation'),
+  -- ecc-guys-inc-alhambra
+  ('4ee835de-9566-4a06-b90d-fcb2b5b227ba',
+   'commercial air balancing, Title 24 consulting and calculations, lighting',
+   'commercial air balancing, lighting'),
+  -- so-cal-hers-raters-carlsbad
+  ('57966640-3c17-4b23-9f0c-94e15f6c2669',
+   'HERS rater verifications, Title 24 energy calculations, green building consulting (LEED for Homes, GreenPoint Rated), ENERGY STAR Multifamily New Construction certification, TCAC utility allowance calculations and 45L',
+   'HERS rater verifications, green building consulting (LEED for Homes, GreenPoint Rated), ENERGY STAR Multifamily New Construction certification and 45L'),
+  -- delta-t-energy-consulting-marin-county
+  ('6cfc6cbf-47e5-4081-a1f2-bba91c5c897a',
+   'HERS testing, Title 24 documentation, CALGreen inspecting',
+   'HERS testing, CALGreen inspecting'),
+  -- vca-green-orange
+  ('74c8db77-d2d7-4880-a15c-b77ffa856dcb',
+   'Services include Title 24 energy modeling, plan review for energy compliance, HERS testing',
+   'Services include HERS testing'),
+  -- ahp-testing-indio
+  ('e7cafbcf-f183-4e1f-b125-fb4328c3caf2',
+   'Additional services include Title 24 compliance reports, building commissioning',
+   'Additional services include building commissioning'),
+  -- energy-compliance-services-anaheim
+  ('702c41b4-4867-447c-9d6d-ec6f6d79ca05',
+   'Specializes in California Title 24 energy compliance reports and ECC/HERS testing for residential and nonresidential projects statewide. The company also provides building modeling, energy analysis, acceptance testing coordination, and green building consulting.',
+   'Specializes in ECC/HERS testing for residential and nonresidential projects statewide. The company also provides acceptance testing coordination and green building consulting.'),
+  -- home-energy-rating-service-los-angeles-county
+  ('73807379-8e0c-4ec4-92b6-ba67dc25e42b',
+   'HERS testing and Title 24 consulting company serving Ventura, Los Angeles, San Bernardino and Orange County. Listed services include duct testing, refrigerant charge measurement, fan watt draw, airflow measurement, solar panel inspection, residential and commercial air balancing, Manual J & D, Title 24 calculations, lighting',
+   'HERS testing company serving Ventura, Los Angeles, San Bernardino and Orange County. Listed services include duct testing, refrigerant charge measurement, fan watt draw, airflow measurement, solar panel inspection, residential and commercial air balancing, lighting'),
+  -- alternative-energy-systems-burbank
+  ('c5fcd433-8254-4d98-a83c-3194e5556565',
+   'A full service company handling residential and commercial Title 24 energy analysis, with more than 30 years',
+   'A full service company with more than 30 years'),
+  -- eco-hers-llc-anaheim
+  ('c7083224-b767-480e-bf09-affdd9c63909',
+   'Also prepares Title 24 reports, performs commercial air balancing',
+   'Also performs commercial air balancing'),
+  -- hers-raters-socal-temecula
+  ('d88ff356-5457-40e4-8f78-cb0b8d550cf2',
+   'commercial air balancing plus Title 24 consulting and calculations, operating',
+   'commercial air balancing, operating'),
+  -- norcal-hers-berkeley
+  ('94fb59c1-cf4b-462d-b07e-ac9724ab035e',
+   'air balancing, energy audits and Title 24 reporting',
+   'air balancing and energy audits'),
+  -- golden-state-hers-el-dorado-hills
+  ('b69eedc9-6aa5-42f2-a124-da82258a42b1',
+   'HERS testing and Title 24 reports for residential',
+   'HERS testing for residential'),
+  -- title-24-calcs-aliso-viejo
+  ('d1bccb6f-6d67-4016-84c4-2ccbed3a0941',
+   'Prepares Title 24 energy compliance reports and CF1R documentation for residential new construction, ADUs, room additions and alterations, plus commercial envelope, mechanical and lighting reports. The company also handles HERS registration',
+   'Handles HERS registration'),
+  -- allied-hers-testing-berkeley
+  ('ffdc5e9d-3124-40aa-9a4e-57d02b5692e7',
+   'also prepares CF1R, CF2R and CF3R compliance documentation',
+   'also prepares CF2R and CF3R compliance documentation'),
+  -- grizzly-hers-testing-san-diego
+  ('69641260-0a8f-41af-9584-13553c6f0a9c',
+   'residential HERS testing, along with Title 24 energy calculations.',
+   'residential HERS testing.'),
+  -- san-diego-hers-rater-carlsbad
+  ('f65ac610-d419-4b32-953f-d5dc0fbaae19',
+   'non-residential projects. Also prepares Title-24 calculations for single family, multifamily and non-residential projects through a CABEC Certified Energy Analyst.',
+   'non-residential projects.')
+  ) AS e (id, old_text, new_text)
+ WHERE r.id = e.id::uuid
+   AND r.source = 'seeded'
+   AND position(e.old_text IN r.description) > 0;
+
+COMMIT;
+
+-- Should return no rows.
+SELECT id, business_name, description
+  FROM raters
+ WHERE status IN ('approved', 'featured')
+   AND description ~* 'CF-?1R|energy (modeling|analysis)|building modeling|manual j|title[ -]24 (and title 20 )?(energy )?(compliance )?(calculations|reports|documentation|reporting|analysis|consulting)';
