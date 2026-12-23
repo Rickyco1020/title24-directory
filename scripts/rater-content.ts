@@ -302,6 +302,8 @@ SELECT r.id, r.business_name
 
 // ---- live ------------------------------------------------------------------
 
+// Spaces are dropped altogether: where a page breaks a sentence across tags,
+// "CalCERTS</b>, which" and "CalCERTS, which" must still compare equal.
 const plain = (html: string) =>
   squash(
     html
@@ -312,43 +314,55 @@ const plain = (html: string) =>
       .replace(/&#39;|&apos;|&rsquo;|&#8217;|\u2019/g, "'")
       .replace(/&quot;|&ldquo;|&rdquo;|&#8220;|&#8221;|[\u201c\u201d]/g, '"')
       .replace(/&ndash;|&mdash;|&#8211;|&#8212;|[\u2013\u2014]/g, '-'),
-  ).toLowerCase()
+  )
+    .toLowerCase()
+    .replace(/\s+/g, '')
+
+/** One listing: fetch its source pages, say which quotes are still on them. */
+async function recheck(l: Published) {
+  const quotes = l.evidence.flatMap(e => e.quotes)
+  const pages = new Map<string, string | null>()
+  for (const url of new Set(quotes.map(q => q.url))) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(20_000), redirect: 'follow' })
+      pages.set(url, res.ok ? plain(await res.text()) : null)
+    } catch {
+      pages.set(url, null)
+    }
+  }
+  const result = { found: 0, unread: 0, lines: [] as string[] }
+  const gone: string[] = []
+  for (const q of quotes) {
+    const page = pages.get(q.url)
+    if (page == null) result.unread++
+    else if (
+      // Where contact details were cut out, each piece either side must be there.
+      q.quote.split(/\[(?:phone number|street address)\]/).map(plain).filter(Boolean).every(part => page.includes(part))
+    )
+      result.found++
+    else gone.push(`"${q.quote}" on ${q.url}`)
+  }
+  const unreadable = [...pages].filter(([, text]) => text == null).map(([url]) => url)
+  if (gone.length || unreadable.length) {
+    result.lines.push(`\n${l.business_name} (${l.id})`)
+    for (const u of unreadable) result.lines.push(`  could not read ${u}`)
+    for (const g of gone) result.lines.push(`  not on the page now: ${g}`)
+  }
+  return { ...result, missing: gone.length }
+}
 
 async function live(only?: string) {
+  const listings = data.listings.filter((l): l is Published => l.publish && (!only || l.id === only))
   let found = 0
   let missing = 0
   let unread = 0
-  for (const l of data.listings) {
-    if (!l.publish || (only && l.id !== only)) continue
-    const quotes = l.evidence.flatMap(e => e.quotes)
-    const pages = new Map<string, string | null>()
-    for (const url of new Set(quotes.map(q => q.url))) {
-      try {
-        const res = await fetch(url, { signal: AbortSignal.timeout(20_000), redirect: 'follow' })
-        pages.set(url, res.ok ? plain(await res.text()) : null)
-      } catch {
-        pages.set(url, null)
-      }
-    }
-    const gone: string[] = []
-    for (const q of quotes) {
-      const page = pages.get(q.url)
-      if (page == null) unread++
-      else if (
-        // Where contact details were cut out, each piece either side must be there.
-        q.quote.split(/\[(?:phone number|street address)\]/).map(plain).filter(Boolean).every(part => page.includes(part))
-      )
-        found++
-      else {
-        missing++
-        gone.push(`"${q.quote}" on ${q.url}`)
-      }
-    }
-    const unreadable = [...pages].filter(([, text]) => text == null).map(([url]) => url)
-    if (gone.length || unreadable.length) {
-      console.log(`\n${l.business_name} (${l.id})`)
-      for (const u of unreadable) console.log(`  could not read ${u}`)
-      for (const g of gone) console.log(`  not on the page now: ${g}`)
+  // Six firms at a time. Each firm's own pages are still fetched one after another.
+  for (let at = 0; at < listings.length; at += 6) {
+    for (const r of await Promise.all(listings.slice(at, at + 6).map(recheck))) {
+      found += r.found
+      missing += r.missing
+      unread += r.unread
+      for (const line of r.lines) console.log(line)
     }
   }
   console.log(`\nQuotes found ${found}, not found ${missing}, on pages that could not be read ${unread}.`)
