@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import { CATEGORY_LABELS, displayServices } from '@/lib/categories'
 import { countyName } from '@/lib/california-data'
 import { isUuid } from '@/lib/rater-path'
+import { supabaseLookUp } from '@/lib/slug-redirects'
 
 export const runtime = 'edge'
 export const size = { width: 1200, height: 630 }
@@ -14,12 +15,17 @@ export const contentType = 'image/png'
 // sharing one anonymous social image. Nothing catches this but a byte diff.
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const { data: rater } = await supabase
-    .from('raters')
-    .select('business_name, services, counties_served')
-    // Cards shared before slugs existed still point at the UUID address.
-    .eq(isUuid(slug) ? 'id' : 'slug', slug)
-    .single()
+  const findRater = (column: 'id' | 'slug', value: string) =>
+    supabase.from('raters').select('business_name, services, counties_served').eq(column, value).single()
+
+  // Cards shared before slugs existed still point at the UUID address.
+  let { data: rater } = await findRater(isUuid(slug) ? 'id' : 'slug', slug)
+  // And one shared before a listing's slug was changed points at the old slug
+  // (migration 010). proxy.ts redirects the page, not this image.
+  if (!rater && !isUuid(slug)) {
+    const current = await supabaseLookUp(supabase)(slug)
+    if (current) ({ data: rater } = await findRater('slug', current))
+  }
 
   const name = rater?.business_name ?? 'Title 24 Rater'
   const services = displayServices(rater?.services).map((s: string) => CATEGORY_LABELS[s] ?? s)
