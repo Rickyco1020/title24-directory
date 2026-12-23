@@ -10,6 +10,8 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { absoluteUrl } from '@/lib/site'
 import { ratersByCounty } from '@/lib/rater-counts'
+import { itemListJsonLd } from '@/lib/schema'
+import { escapeForJsonLd } from '@/lib/security'
 
 const PER_PAGE = 20
 
@@ -362,6 +364,7 @@ async function DirectoryResults({ searchParams }: { searchParams: Record<string,
         )}
       </div>
 
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(itemListJsonLd(raters)) }} />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {raters.map((rater: Rater) => <RaterCard key={rater.id} rater={rater} />)}
       </div>

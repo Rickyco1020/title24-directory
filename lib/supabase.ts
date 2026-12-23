@@ -31,6 +31,10 @@ export type Rater = {
   source?: 'self' | 'seeded'
   /** Set by migration 006; absent on rows never edited, and before it runs. */
   admin_edited_at?: string | null
+  /** Longer text supplied by the business. Migration 008; absent before it runs. */
+  about?: string | null
+  /** Hand-edited [{q,a}] JSON. Migration 008. Read it through parseFaqs. */
+  faqs?: unknown
 }
 
 /**

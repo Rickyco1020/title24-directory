@@ -24,11 +24,28 @@ export const metadata: Metadata = {
 // /directory?q={search_term_string} in the homepage source. Fetched as written,
 // that answered 200 with "No results", which is a Soft 404. Google dropped the
 // sitelinks search box the markup was for in November 2024.
-const websiteJsonLd = {
+//
+// One graph so the site can name its publisher by @id instead of describing the
+// organization twice. No sameAs: there are no social profiles to point at.
+const ORGANIZATION_ID = absoluteUrl('/#organization')
+
+const siteJsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'Title 24 Directory',
-  url: absoluteUrl('/'),
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': ORGANIZATION_ID,
+      name: 'Title 24 Directory',
+      url: absoluteUrl('/'),
+      logo: absoluteUrl('/icon.png'),
+    },
+    {
+      '@type': 'WebSite',
+      name: 'Title 24 Directory',
+      url: absoluteUrl('/'),
+      publisher: { '@id': ORGANIZATION_ID },
+    },
+  ],
 }
 
 // Real numbers or none. The old hero advertised "4 service types" and
@@ -127,7 +144,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(websiteJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(siteJsonLd) }} />
 
       <ZoneSheet linkZones>
         <h1 className="max-w-[16ch] text-[clamp(1.9rem,4.6vw,3rem)] font-bold leading-[1.04]">

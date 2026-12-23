@@ -3,17 +3,49 @@ import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { CATEGORY_LABELS, displayServices } from '@/lib/categories'
 import type { Rater } from '@/lib/supabase'
-import { CA_COUNTIES, CITIES, cityName } from '@/lib/california-data'
+import { CA_COUNTIES, CITIES, cityName, countyName } from '@/lib/california-data'
+import { countiesForZone, zonesForCity } from '@/lib/climate-zones'
+import { CZ_NUMBERS } from '@/lib/zone-map'
+import { usualServices } from '@/lib/rater-services'
+import { parseFaqs } from '@/lib/faqs'
 import { escapeForJsonLd, safeExternalUrl } from '@/lib/security'
 import { formatPhone, telHref, truncateForMeta } from '@/lib/format'
 import Breadcrumb from '@/components/Breadcrumb'
+import FaqSection from '@/components/FaqSection'
 import type { Metadata } from 'next'
 import { absoluteUrl } from '@/lib/site'
 import { isUuid, raterPath } from '@/lib/rater-path'
 
+// The slugs that have a page. Get Listed keeps city names it does not recognise,
+// so a stored value is not proof that /directory/<value> exists.
+const COUNTY_SLUGS = new Set(CA_COUNTIES.map(c => c.slug))
+const CITY_SLUGS = new Set(CITIES.map(c => c.slug))
+
+/** 'rancho-santa-fe' -> 'Rancho Santa Fe', for places missing from our lists. */
+function titleFromSlug(slug: string): string {
+  return slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+}
+
 function formatCountyName(slug: string): string {
-  const county = CA_COUNTIES.find(c => c.slug === slug)
-  return county?.name ?? slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+  return COUNTY_SLUGS.has(slug) ? countyName(slug) : titleFromSlug(slug)
+}
+
+function formatCityName(slug: string): string {
+  return CITY_SLUGS.has(slug) ? cityName(slug) : titleFromSlug(slug)
+}
+
+/**
+ * Zones the listed area touches, in numeric order. Counties go through
+ * countiesForZone, partial ones included, so these are the zones whose pages
+ * count this rater. Cities add only their own zones: zonesForCity's county
+ * fallback would claim a wider area than the listing does.
+ */
+function zonesForArea(counties: string[], cities: string[]): string[] {
+  const cityZones = new Set(cities.filter(c => CITY_SLUGS.has(c)).flatMap(c => zonesForCity(c)))
+  return CZ_NUMBERS.filter(zone => {
+    const { full, partial } = countiesForZone(zone)
+    return cityZones.has(zone) || counties.some(c => full.includes(c) || partial.includes(c))
+  })
 }
 
 // Was `force-dynamic`: every hit, including every Googlebot crawl of the
@@ -60,7 +92,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const rater = await getRater(slug)
   if (!rater) return {}
-  const counties = rater.counties_served?.slice(0, 2).map(formatCountyName).join(', ') ?? 'California'
+  // `||`, not `??`: an empty array joins to '' and left "serving ." in the snippet.
+  const counties = rater.counties_served?.slice(0, 2).map(formatCountyName).join(', ') || 'California'
   const url = absoluteUrl(raterPath(rater))
   return {
     // `absolute` opts out of the layout's '%s | Title 24 Directory' template:
@@ -80,6 +113,47 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
+// Two columns, with an odd last cell stretched across both so the grid never
+// ends in an empty box.
+const CELLS = 'cell-grid mt-5 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-2'
+
+const TEXT_LINK = 'text-accent underline decoration-accent-rule underline-offset-2 hover:decoration-accent'
+
+function ContactCell({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="px-4 py-3.5">
+      <dt className="t-label">{label}</dt>
+      <dd className="mt-1 break-words text-sm text-ink">{children}</dd>
+    </div>
+  )
+}
+
+/** One row of the service area. A place with no `href` has no page, so it is not a link. */
+function PlaceList({ label, places }: { label: string; places: { name: string; href?: string }[] }) {
+  if (!places.length) return null
+  return (
+    <div className="mt-5">
+      <p className="t-label mb-2.5">{label}</p>
+      <ul className="flex flex-wrap gap-2">
+        {places.map(({ name, href }) => (
+          <li key={href ?? name}>
+            {href ? (
+              <Link
+                href={href}
+                className="block rounded border border-rule bg-surface px-3 py-1.5 text-sm text-ink transition-colors hover:border-ink"
+              >
+                {name}
+              </Link>
+            ) : (
+              <span className="block rounded border border-transparent py-1.5 pr-3 text-sm">{name}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export default async function RaterProfilePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const rater = await getRater(slug)
@@ -88,9 +162,12 @@ export default async function RaterProfilePage({ params }: { params: Promise<{ s
   // through because its own lookup failed.
   if (isUuid(slug) && rater.slug) permanentRedirect(raterPath(rater))
 
-  const counties = rater.counties_served ?? []
-  const cities = rater.cities_served ?? []
+  const counties = [...new Set(rater.counties_served ?? [])]
+  const cities = [...new Set(rater.cities_served ?? [])]
+  const zones = zonesForArea(counties, cities)
   const services = displayServices(rater.services)
+  const serviceDetails = usualServices(rater.services)
+  const about = rater.about?.trim()
   // Only ever emit http(s) links — a stored `javascript:` value must not become an href.
   const website = safeExternalUrl(rater.website)
 
@@ -100,7 +177,9 @@ export default async function RaterProfilePage({ params }: { params: Promise<{ s
     name: rater.business_name,
     description: rater.description ?? undefined,
     telephone: rater.phone ?? undefined,
+    // The business's own site or nothing: our listing is not the business's URL.
     url: website ?? undefined,
+    sameAs: website ? [website] : undefined,
     areaServed: counties.map(c => ({ '@type': 'AdministrativeArea', name: formatCountyName(c) })),
   }
 
@@ -142,7 +221,7 @@ export default async function RaterProfilePage({ params }: { params: Promise<{ s
               <a
                 href={website}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener"
                 className="btn-quiet px-5 py-3 text-[0.95rem]"
               >
                 Visit website
@@ -158,53 +237,99 @@ export default async function RaterProfilePage({ params }: { params: Promise<{ s
         )}
       </header>
 
-      {/* ── Title block: everything factual, in labelled cells ── */}
-      <dl className="cell-grid mt-8 sm:grid-cols-2 lg:grid-cols-4">
-        {rater.contact_name && (
-          <div className="bg-surface px-4 py-3.5">
-            <dt className="t-label">Contact</dt>
-            <dd className="mt-1 text-sm text-ink">{rater.contact_name}</dd>
-          </div>
+      {serviceDetails.length > 0 && (
+        <section className="mt-12">
+          <h2 className="text-lg font-bold">Services</h2>
+          {/* The listing stores a role, not a list of tests. Don't drop this line. */}
+          <p className="mt-2 max-w-[68ch] text-sm">
+            This is the usual work for the {services.length === 1 ? 'role' : 'roles'} listed above, so
+            confirm with the business which tests it offers.
+          </p>
+          <dl className={CELLS}>
+            {serviceDetails.map(({ name, description }) => (
+              <div key={name} className="px-4 py-3.5">
+                <dt className="font-semibold text-ink">{name}</dt>
+                <dd className="mt-1 max-w-[68ch] text-sm leading-relaxed">{description}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      {about && (
+        <section className="mt-12">
+          <h2 className="text-lg font-bold">About {rater.business_name}</h2>
+          <p className="mt-4 max-w-[68ch] whitespace-pre-line leading-relaxed">{about}</p>
+        </section>
+      )}
+
+      {(counties.length > 0 || cities.length > 0) && (
+        <section className="mt-12">
+          <h2 className="text-lg font-bold">Service area</h2>
+          <PlaceList
+            label="Counties"
+            places={counties.map(c => ({
+              name: formatCountyName(c),
+              href: COUNTY_SLUGS.has(c) ? `/directory/county/${c}` : undefined,
+            }))}
+          />
+          <PlaceList
+            label="Cities"
+            places={cities.map(c => ({
+              name: formatCityName(c),
+              href: CITY_SLUGS.has(c) ? `/directory/${c}` : undefined,
+            }))}
+          />
+          <PlaceList
+            label={`CEC climate ${zones.length === 1 ? 'zone' : 'zones'} this area touches`}
+            places={zones.map(z => ({ name: `Climate zone ${z}`, href: `/directory/zone/${z}` }))}
+          />
+        </section>
+      )}
+
+      <FaqSection faqs={parseFaqs(rater.faqs)} heading="Frequently asked questions" className="mt-12" />
+
+      <section className="mt-12">
+        <h2 className="text-lg font-bold">Contact</h2>
+        {(rater.contact_name || rater.license_number || rater.phone || rater.email || website) && (
+          <dl className={CELLS}>
+            {rater.contact_name && <ContactCell label="Contact name">{rater.contact_name}</ContactCell>}
+            {rater.license_number && (
+              <ContactCell label="Certification">
+                <span className="font-mono">{rater.license_number}</span>
+              </ContactCell>
+            )}
+            {rater.phone && (
+              <ContactCell label="Phone">
+                <a href={telHref(rater.phone)} className={TEXT_LINK}>
+                  {formatPhone(rater.phone)}
+                </a>
+              </ContactCell>
+            )}
+            {/* Typed as required, but seeded listings can lack one. Unguarded,
+                those rendered an empty link to mailto:null. */}
+            {rater.email && (
+              <ContactCell label="Email">
+                <a href={`mailto:${rater.email}`} className={`break-all ${TEXT_LINK}`}>
+                  {rater.email}
+                </a>
+              </ContactCell>
+            )}
+            {website && (
+              <ContactCell label="Website">
+                <a href={website} target="_blank" rel="noopener" className={`break-all ${TEXT_LINK}`}>
+                  {website.replace(/^https?:\/\//, '')}
+                </a>
+              </ContactCell>
+            )}
+          </dl>
         )}
-        {rater.license_number && (
-          <div className="bg-surface px-4 py-3.5">
-            <dt className="t-label">Certification</dt>
-            <dd className="mt-1 font-mono text-sm text-ink">{rater.license_number}</dd>
-          </div>
-        )}
-        {rater.phone && (
-          <div className="bg-surface px-4 py-3.5">
-            <dt className="t-label">Phone</dt>
-            <dd className="mt-1 text-sm">
-              <a href={telHref(rater.phone)} className="text-accent underline decoration-accent-rule underline-offset-2 hover:decoration-accent">
-                {formatPhone(rater.phone)}
-              </a>
-            </dd>
-          </div>
-        )}
-        {/* Guarded like phone and website above. Unguarded, a seeded listing
-            with no email rendered an empty link to mailto:null. */}
-        {rater.email && (
-          <div className="bg-surface px-4 py-3.5">
-            <dt className="t-label">Email</dt>
-            <dd className="mt-1 break-all text-sm">
-              <a href={`mailto:${rater.email}`} className="text-accent underline decoration-accent-rule underline-offset-2 hover:decoration-accent">
-                {rater.email}
-              </a>
-            </dd>
-          </div>
-        )}
-        {website && (
-          <div className="bg-surface px-4 py-3.5">
-            <dt className="t-label">Website</dt>
-            <dd className="mt-1 break-all text-sm">
-              <a href={website} target="_blank" rel="noopener noreferrer" className="text-accent underline decoration-accent-rule underline-offset-2 hover:decoration-accent">
-                {website.replace(/^https?:\/\//, '')}
-              </a>
-            </dd>
-          </div>
-        )}
-      </dl>
+        <p className="mt-4 text-sm">
+          <Link href="/contact" className={TEXT_LINK}>
+            Report incorrect info
+          </Link>
+        </p>
+      </section>
 
       {/* Same escape hatch the directory cards carry — a seeded business landing
           on its own profile needs a path to claim or remove it. */}
@@ -215,58 +340,6 @@ export default async function RaterProfilePage({ params }: { params: Promise<{ s
             Claim or remove this listing
           </Link>
         </p>
-      )}
-
-      {/* ── Coverage ── */}
-      {(counties.length > 0 || cities.length > 0) && (
-        <section className="mt-12">
-          <h2 className="text-lg font-bold">Service area</h2>
-
-          {counties.length > 0 && (
-            <div className="mt-5">
-              <p className="t-label mb-2.5">Counties</p>
-              <div className="flex flex-wrap gap-2">
-                {counties.map(c => (
-                  <Link
-                    key={c}
-                    href={`/directory/county/${c}`}
-                    className="rounded border border-rule bg-surface px-3 py-1.5 text-sm text-ink transition-colors hover:border-ink"
-                  >
-                    {formatCountyName(c)}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {cities.length > 0 && (
-            <div className="mt-6">
-              <p className="t-label mb-2.5">Cities</p>
-              {/* Stored as slugs. Printing the array raw rendered
-                  "irvine, rancho-cucamonga" at visitors, right under a Counties
-                  block that was correctly formatted. */}
-              <div className="flex flex-wrap gap-2">
-                {cities.map(c =>
-                  // A rater may name a town that has no page here (Lathrop did,
-                  // and linked to a 404). Print it, but only link what exists.
-                  CITIES.some(city => city.slug === c) ? (
-                    <Link
-                      key={c}
-                      href={`/directory/${c}`}
-                      className="rounded border border-rule bg-surface px-3 py-1.5 text-sm text-ink transition-colors hover:border-ink"
-                    >
-                      {cityName(c)}
-                    </Link>
-                  ) : (
-                    <span key={c} className="rounded border border-rule px-3 py-1.5 text-sm">
-                      {cityName(c)}
-                    </span>
-                  ),
-                )}
-              </div>
-            </div>
-          )}
-        </section>
       )}
 
       <div className="mt-14 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-rule pt-5">

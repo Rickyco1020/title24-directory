@@ -11,6 +11,7 @@ import {
   tallyCitySpecific,
 } from '@/lib/rater-counts'
 import { cityDescription, cityIntro, cityTitle } from '@/lib/city-copy'
+import { itemListJsonLd } from '@/lib/schema'
 import RaterCard from '@/components/RaterCard'
 import Breadcrumb from '@/components/Breadcrumb'
 import ZoneSheet from '@/components/ZoneSheet'
@@ -168,26 +169,13 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     ],
   }
 
-  // The first tier only, in the order it is drawn. No list at all when it is
-  // empty: a list of county-wide raters would be the county page's list.
-  const itemList = listsCity.length > 0 && {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: `Title 24 raters serving ${city.name}, California`,
-    numberOfItems: listsCityTotal,
-    itemListElement: listsCity.map((r, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: r.business_name,
-      url: absoluteUrl(`/directory/rater/${r.id}`),
-    })),
-  }
-
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(jsonLd) }} />
-      {itemList && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(itemList) }} />
+      {/* The first tier only. A list of county-wide raters would be the county
+          page's list, repeated on every city in the county. */}
+      {listsCity.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(itemListJsonLd(listsCity)) }} />
       )}
 
       <ZoneSheet activeZones={zones} activeCounty={city.county_slug} linkZones>
