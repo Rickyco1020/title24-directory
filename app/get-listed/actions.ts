@@ -29,11 +29,45 @@ const schema = z.object({
   description: z.string().max(500, 'Max 500 characters').optional(),
 })
 
-export type FormState = { success: boolean; error?: string; fieldErrors?: Record<string, string[]> }
+export type FormState = {
+  success: boolean
+  error?: string
+  fieldErrors?: Record<string, string[]>
+  /** The new listing's page address, when the database has already given it one. */
+  slug?: string
+}
 
 // One IP may submit 3 listings an hour. Real raters submit once.
 const RATE_LIMIT = 3
 const RATE_WINDOW_MS = 60 * 60 * 1000
+
+/**
+ * The slug migration 007's trigger gave the row that was just saved. A separate
+ * read on purpose: asking the insert to return it would fail the insert itself
+ * wherever the column does not exist yet. Nothing here may fail a submission
+ * that is already stored, so every problem comes back as "no slug".
+ */
+async function assignedSlug(
+  supabase: ReturnType<typeof createServiceClient>,
+  email: string,
+  businessName: string,
+): Promise<string | undefined> {
+  try {
+    const { data } = await supabase
+      .from('raters')
+      .select('slug')
+      .eq('email', email)
+      .eq('business_name', businessName)
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .abortSignal(AbortSignal.timeout(3000))
+      .maybeSingle()
+    return data?.slug ?? undefined
+  } catch {
+    return undefined
+  }
+}
 
 export async function submitListing(prevState: FormState, formData: FormData): Promise<FormState> {
   const ip = await clientIp()
@@ -198,5 +232,8 @@ export async function submitListing(prevState: FormState, formData: FormData): P
     }
   }
 
-  return { success: true }
+  return {
+    success: true,
+    slug: await assignedSlug(supabase, result.data.email, result.data.business_name),
+  }
 }

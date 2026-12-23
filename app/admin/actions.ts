@@ -1,8 +1,10 @@
 'use server'
 import { createServiceClient } from '@/lib/supabase'
 import { cookies } from 'next/headers'
+import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createHash, timingSafeEqual } from 'crypto'
+import { raterPath } from '@/lib/rater-path'
 
 // No fallback password. The admin panel lists every submitter's name, email and
 // phone number, so a well-known default is the same as no password at all — if
@@ -57,9 +59,17 @@ export async function updateRaterStatus(id: string, status: 'approved' | 'featur
   if (!(await isAuthenticated())) throw new Error('Not authorised')
 
   const supabase = createServiceClient()
+  // '*' because naming `slug` fails the whole query before migration 007.
+  const { data: rater } = await supabase.from('raters').select('*').eq('id', id).maybeSingle()
   if (status === 'rejected') {
     await supabase.from('raters').delete().eq('id', id)
   } else {
     await supabase.from('raters').update({ status }).eq('id', id)
   }
+  // Get Listed now tells submitters their page address while they wait. Anyone
+  // who opens it early gets a 404, and that 404 is cached for a day like any
+  // other render, so without this an approved page could stay missing.
+  if (rater) revalidatePath(raterPath(rater))
+  // The badge picker there lists live listings only.
+  revalidatePath('/get-listed')
 }

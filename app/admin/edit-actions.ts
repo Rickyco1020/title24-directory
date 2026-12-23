@@ -79,6 +79,8 @@ function revalidateListing(paths: string[], ...rows: EditableSnapshot[]) {
   for (const path of new Set(paths)) revalidatePath(path)
   revalidatePath('/directory')
   revalidatePath('/')
+  // Its badge picker hands out listing addresses, and a changed one 404s.
+  revalidatePath('/get-listed')
   const counties = new Set<string>()
   const cities = new Set<string>()
   for (const row of rows) {
