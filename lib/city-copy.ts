@@ -167,7 +167,7 @@ export function cityIntro({
 // Where the 2025 prescriptive rules for homes have a rater verify refrigerant
 // charge on air conditioners. Heat pumps need it in every zone. Section 150.1(c)7A
 // and 150.2(b)1; the 2025 Single-Family Compliance Manual states both lists.
-const AC_CHARGE_ZONES: ReadonlySet<string> = new Set(['2', '8', '9', '10', '11', '12', '13', '14', '15'])
+export const AC_CHARGE_ZONES: ReadonlySet<string> = new Set(['2', '8', '9', '10', '11', '12', '13', '14', '15'])
 
 /**
  * Whether replacing an air conditioner here brings a rater out. It is the one
