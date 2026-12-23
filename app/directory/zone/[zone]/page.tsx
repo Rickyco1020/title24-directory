@@ -208,11 +208,11 @@ export default async function ZonePage({ params }: { params: Promise<{ zone: str
               dangerouslySetInnerHTML={{ __html: escapeForJsonLd(itemListJsonLd(roster.raters)) }}
             />
             <h2 className="text-lg font-bold">
-              {roster.total} {roster.total === 1 ? 'rater serves' : 'raters serve'} climate zone {zone}
+              {roster.total} {roster.total === 1 ? 'rater covers' : 'raters cover'} counties in climate zone {zone}
             </h2>
             <p className="mt-2 max-w-[68ch] text-sm">
-              Each one covers at least one county listed above, which may not be the part of the
-              zone you are in. Check the listing for your county before you call.
+              Listings record counties, not zones, so check that yours is on the listing before you
+              call.
               {roster.total > roster.raters.length &&
                 ` Showing ${roster.raters.length} of ${roster.total}. Pick a county above to see everyone who covers it.`}
             </p>

@@ -6,8 +6,9 @@ import Link from 'next/link'
  *
  * Each claim here describes what the code or /terms does today. If one of these
  * changes, change the sentence with it: updateRaterStatus sends no email and
- * refreshes only the listing's own page (county and city pages wait for their
- * daily window), and nobody checks certifications.
+ * refreshes the listing's own page and the cities it names (county, zone and
+ * other city pages wait for their daily window), and nobody checks
+ * certifications.
  */
 
 function A({ href, children }: { href: string; children: React.ReactNode }) {
@@ -87,11 +88,14 @@ export function ListingDetails() {
           </li>
           <li>The page for each county you tick.</li>
           <li>
-            The page for every city in those counties. Name the cities you work in: on most city
-            pages, raters who name the city come above raters listed for the whole county.
+            The page for every city in those counties. Name the cities you work in: a city page
+            opens with the raters who name it, then lists the ones covering the whole county in a
+            shorter form.
+          </li>
+          <li>
+            The page for each climate zone your counties touch. A zone page shows up to 50 cards.
           </li>
         </ul>
-        <p>Climate zone pages count you in the rater total for each zone your counties touch.</p>
       </Section>
 
       <Section heading="What happens after you submit">
@@ -104,8 +108,8 @@ export function ListingDetails() {
           </li>
           <li>
             If it is approved, your page goes live. No email goes out at that point. To check,
-            search the directory for one word of your business name. County and city pages can take
-            about a day longer.
+            search the directory for one word of your business name. The cities you name update at
+            the same time. County and climate zone pages can take about a day longer.
           </li>
         </ol>
         <p>

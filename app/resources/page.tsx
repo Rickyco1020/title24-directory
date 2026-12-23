@@ -76,7 +76,7 @@ export default function ResourcesPage() {
       <aside className="mt-14 border-t border-ink pt-8">
         <h2 className="text-lg font-bold">Ready to find someone?</h2>
         <p className="mt-2 max-w-[56ch] text-[0.95rem]">
-          Every certified rater in California, searchable by city, county, or ZIP.
+          Search the directory by city, county or ZIP.
         </p>
         <Link href="/directory" className="btn-accent mt-5 inline-block px-5 py-2.5 text-sm">
           Find a rater

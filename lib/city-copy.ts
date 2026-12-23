@@ -2,8 +2,9 @@
 //
 // Everything here is built from four things we hold: the climate zones, the
 // county, how many raters name the city in their service area, and what those
-// raters offer. Nothing about permit offices, fees or typical costs, because we
-// have no source for any of it.
+// raters offer. The one code rule, in chargeCheck, follows from the zones.
+// Nothing about permit offices, fees or typical costs, because we have no source
+// for any of it.
 //
 // The only count that may describe a city is the city-specific one. County-wide
 // coverage is real, but it is the same number for every city in the county.
@@ -160,4 +161,46 @@ export function cityIntro({
     location: `${name} is in ${county} County`,
     pointer: count === 0 && countyWide ? 'Raters who cover the whole county are listed below.' : null,
   }
+}
+
+// Where the 2025 prescriptive rules for homes have a rater verify refrigerant
+// charge on air conditioners. Heat pumps need it in every zone. Section 150.1(c)7A
+// and 150.2(b)1; the 2025 Single-Family Compliance Manual states both lists.
+const AC_CHARGE_ZONES: ReadonlySet<string> = new Set(['2', '8', '9', '10', '11', '12', '13', '14', '15'])
+
+/**
+ * Whether replacing an air conditioner here brings a rater out. It is the one
+ * common job whose answer changes with the climate zone, so it is the one worth
+ * a paragraph on a city page. Null when the zone is unknown.
+ */
+export function chargeCheck({
+  name,
+  county,
+  zones,
+  zonesAreCountys,
+}: {
+  name: string
+  county: string
+  zones: readonly string[]
+  /** True when `zones` is the whole set of a county with several, not the city's own. */
+  zonesAreCountys: boolean
+}): string | null {
+  if (!zones.length) return null
+  const zoneText = (list: readonly string[]) => `${list.length === 1 ? 'zone' : 'zones'} ${listOf(list)}`
+  const covered = zones.filter(z => AC_CHARGE_ZONES.has(z))
+  const exempt = zones.filter(z => !AC_CHARGE_ZONES.has(z))
+  const rules = "the 2025 code's prescriptive rules for homes"
+
+  if (covered.length && exempt.length) {
+    const place = zonesAreCountys ? `${county} County` : name
+    return (
+      `${place} is split between climate ${zoneText(zones)}, and the line matters if you are replacing an air conditioner. ` +
+      `Under ${rules}, a rater has to verify the refrigerant charge in ${zoneText(covered)} but not in ${zoneText(exempt)}. ` +
+      `Heat pumps need that check in every zone. Look up the project address before you book.`
+    )
+  }
+  const where = `climate ${zoneText(zones)}`
+  return covered.length
+    ? `Under ${rules}, a new or altered air conditioner in ${where} needs its refrigerant charge verified by a rater, and so does a heat pump. On much of the coast that check covers heat pumps only.`
+    : `Under ${rules}, a new or altered heat pump in ${where} needs its refrigerant charge verified by a rater. An air conditioner does not, though it would in most inland zones.`
 }

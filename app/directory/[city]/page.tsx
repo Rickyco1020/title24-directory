@@ -10,7 +10,7 @@ import {
   placeListingCounts,
   tallyCitySpecific,
 } from '@/lib/rater-counts'
-import { cityDescription, cityIntro, cityTitle } from '@/lib/city-copy'
+import { chargeCheck, cityDescription, cityIntro, cityTitle } from '@/lib/city-copy'
 import { itemListJsonLd } from '@/lib/schema'
 import RaterCard from '@/components/RaterCard'
 import Breadcrumb from '@/components/Breadcrumb'
@@ -18,6 +18,8 @@ import ZoneSheet from '@/components/ZoneSheet'
 import ZoneLinks from '@/components/ZoneLinks'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+
+const TEXT_LINK = 'text-accent underline decoration-accent-rule underline-offset-2 hover:decoration-accent'
 
 export async function generateStaticParams() {
   return CITIES.map(city => ({ city: city.slug }))
@@ -156,6 +158,13 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     county: city.county,
     raters: cityRaters,
     countyWide: countyOnlyTotal > 0,
+  })
+
+  const charge = chargeCheck({
+    name: city.name,
+    county: city.county,
+    zones,
+    zonesAreCountys: !zonesAreExact,
   })
 
   const jsonLd = {
@@ -305,27 +314,26 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           </div>
         )}
 
-        {/* ── Local SEO body. Set as prose at a readable measure rather than
-               a grey rounded panel bolted to the bottom of the page. ── */}
         <section className="mt-16 border-t border-ink pt-8">
-          <h2 className="text-lg font-bold">Title 24 compliance in {city.name}, California</h2>
+          <h2 className="text-lg font-bold">What a rater checks in {city.name}</h2>
           <div className="mt-4 max-w-[70ch] space-y-4 leading-relaxed">
+            {charge && <p>{charge}</p>}
             <p>
-              All new residential and commercial construction in {city.name} must comply with Title
-              24, the California Building Energy Efficiency Standards. That covers HERS verification
-              for new homes and major renovations, ECC verification for applicable projects, and
-              acceptance testing for mechanical systems.
-            </p>
-            <p>
-              Title 24 raters in {city.name} are certified professionals who perform field
-              inspections to verify that a building&rsquo;s energy systems, including HVAC,
-              insulation, windows and lighting, meet California&rsquo;s requirements. Without a
-              certified rater&rsquo;s sign-off, a building permit cannot be finalised.
-            </p>
-            <p>
-              Whether you&rsquo;re a contractor, builder or homeowner, lining up a qualified local
-              rater early saves time and avoids the kind of delay that only shows up the week your
-              inspection is scheduled.
+              The{' '}
+              <Link href="/resources/duct-leakage-testing" className={TEXT_LINK}>
+                duct leakage
+              </Link>{' '}
+              limits are the same in every zone: 5 percent for a new system, and 10 percent total or
+              7 percent to outside for an altered one. The CF1R for your permit lists the checks your
+              job needs, and the rater records each one on a{' '}
+              <Link href="/resources/cf2r-vs-cf3r" className={TEXT_LINK}>
+                CF3R
+              </Link>
+              . Non-residential buildings have separate{' '}
+              <Link href="/resources/what-is-acceptance-testing" className={TEXT_LINK}>
+                acceptance tests
+              </Link>
+              .
             </p>
           </div>
         </section>

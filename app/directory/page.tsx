@@ -17,7 +17,7 @@ const PER_PAGE = 20
 
 const TITLE = 'Find a Title 24 Rater in California'
 const DESCRIPTION =
-  'Browse California\'s complete directory of HERS raters, ECC raters, commissioning agents, and acceptance testers. Filter by city, county, and service type.'
+  'Browse HERS and ECC raters, commissioning agents and acceptance testers across California. Search by city, county, ZIP or company name, and filter by service.'
 
 /** ?page=abc and ?page=0 both mean page 1. */
 function pageNumber(page: string | undefined): number {

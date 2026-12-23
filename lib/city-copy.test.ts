@@ -7,7 +7,7 @@
 
 import { CITIES } from './california-data'
 import { cityZonesAreExact, zonesForCity } from './climate-zones'
-import { TITLE_BUDGET, cityDescription, cityIntro, cityTitle } from './city-copy'
+import { TITLE_BUDGET, chargeCheck, cityDescription, cityIntro, cityTitle } from './city-copy'
 
 let passed = 0
 const failures: string[] = []
@@ -38,6 +38,22 @@ same('some HERS, no room for both kinds', cityTitle('Rancho Cucamonga', 2, 1), '
 same('no HERS', cityTitle('Fresno', 6, 0), '6 Title 24 Raters in Fresno, CA')
 same('no room for the state', cityTitle('Rancho Santa Margarita', 2, 2), '2 HERS Raters in Rancho Santa Margarita')
 same('no room for the count', cityTitle('Rancho Santa Margarita', 12, 12), 'HERS Raters in Rancho Santa Margarita')
+
+// ---- refrigerant charge ------------------------------------------------
+
+const charge = (zones: string[], zonesAreCountys = false) =>
+  chargeCheck({ name: 'Avalon', county: 'Los Angeles', zones, zonesAreCountys })
+
+same('charge, no zone, no claim', charge([]), null)
+for (let z = 1; z <= 16; z++) {
+  // 2025 Single-Family Compliance Manual: air conditioners in Zones 2 and 8-15.
+  const covered = z === 2 || (z >= 8 && z <= 15)
+  check(`charge, zone ${z}`, charge([String(z)])!.includes(covered ? 'a new or altered air conditioner in climate zone' : 'An air conditioner does not'))
+}
+check('charge, split city names both sides', charge(['6', '8', '9'])!.includes('in zones 8 and 9 but not in zone 6'))
+check('charge, split city names the city', charge(['6', '8'])!.startsWith('Avalon is split between climate zones 6 and 8'))
+check('charge, county zones name the county', charge(['6', '8'], true)!.startsWith('Los Angeles County is split'))
+check('charge, two zones, one rule', charge(['3', '4'])!.includes('climate zones 3 and 4'))
 
 // ---- intro -------------------------------------------------------------
 
