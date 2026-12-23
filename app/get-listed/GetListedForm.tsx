@@ -19,7 +19,7 @@ const FIELDS = [
   { name: 'email', label: 'Email address', required: true, type: 'email', placeholder: 'you@company.com' },
   { name: 'phone', label: 'Phone number', required: false, type: 'tel', placeholder: '(555) 555-5555' },
   { name: 'website', label: 'Website', required: false, type: 'url', placeholder: 'https://yoursite.com' },
-  { name: 'license_number', label: 'License / certification number', required: false, type: 'text', placeholder: 'CalCERTS or CHEERS ID' },
+  { name: 'license_number', label: 'License / certification number', required: false, type: 'text', placeholder: 'CHEERS or Golden State Registry ID' },
 ]
 
 function SubmitButton() {

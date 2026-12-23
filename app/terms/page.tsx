@@ -63,9 +63,9 @@ export default function TermsPage() {
         </p>
         <p>
           HERS and ECC certification is administered by California Energy Commission-approved
-          providers — CalCERTS and CHEERS among them — not by us. A certification or licence number
-          shown on a listing is what the business told us, or what we found published. It is not a
-          number we checked, and it may be out of date.
+          providers — CHEERS and Golden State Registry among them — not by us. A certification or
+          licence number shown on a listing is what the business told us, or what we found
+          published. It is not a number we checked, and it may be out of date.
         </p>
         <p>
           <strong className="text-ink">
