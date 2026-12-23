@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { ARTICLES } from '@/lib/resources'
 import { absoluteUrl } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -8,26 +9,32 @@ export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl('/resources') },
 }
 
-const articles = [
-  { slug: 'adu-title-24-requirements', title: 'Title 24 for ADUs: What California Homeowners Need to Know', excerpt: 'Detached, attached or garage conversion: how the energy code treats each kind of ADU, when solar is required, and which HERS tests to expect.', tags: ['ADU', 'Compliance'] },
-  { slug: 'hers-test-cost', title: 'How Much Does a HERS Test Cost in California?', excerpt: 'What drives the price of HERS and ECC verification for a changeout, an ADU or a new home, and how to avoid paying for a retest.', tags: ['HERS', 'Cost'] },
-  { slug: '2025-energy-code-changes', title: 'California 2025 Energy Code: What Changed for Homes', excerpt: 'The 2025 code took effect January 1, 2026. HERS became ECC, heat pumps moved further toward the baseline, and insulation and window minimums got tighter.', tags: ['Compliance', 'ECC'] },
-  { slug: 'what-is-a-hers-rater', title: 'What Is a HERS Rater (Now Called an ECC Rater) and When Do You Need One?', excerpt: 'Learn what a HERS Rater does, how the role is transitioning to ECC Rater under the 2025 energy code, and how to find one for your California project.', tags: ['HERS', 'ECC'] },
-  { slug: 'cf2r-vs-cf3r', title: 'CF2R vs CF3R: What\'s the Difference?', excerpt: 'Understanding the difference between CF2R installer certificates and CF3R verifier certificates for Title 24 compliance.', tags: ['Forms'] },
-  { slug: 'title-24-compliance-guide', title: 'California Title 24 Compliance: A Builder\'s Complete Guide', excerpt: 'A complete guide to navigating California\'s Title 24 energy code for new construction and major renovations.', tags: ['Compliance'] },
-  { slug: 'what-is-acceptance-testing', title: 'What Does an Acceptance Tester Do? Title 24 Acceptance Testing Explained', excerpt: 'Title 24 acceptance testing explained: what it covers, when it\'s required, and how to find a certified tester.', tags: ['Compliance'] },
-  { slug: 'hers-vs-ecc-rater', title: 'HERS Rater or ECC Rater? Same Role, New Name', excerpt: 'HERS and ECC raters are the same certified field verifier under two names. Which term applies depends on your permit \u2014 and the ECC Writer is a different job.', tags: ['HERS', 'ECC'] },
-  { slug: 'title-24-solar-requirements', title: 'Title 24 Solar PV Requirements for New Construction in California', excerpt: 'California requires solar PV on most new construction and battery storage on some building types. What Title 24 mandates, what\'s exempt, and who verifies it.', tags: ['Solar', 'Compliance'] },
-  { slug: 'what-is-a-cf1r', title: 'What Is a CF1R? California Title 24 Compliance Report Explained', excerpt: 'The CF1R is the foundation of every Title 24 project. Learn what it contains, who prepares it, and how it connects to the CF2R and CF3R.', tags: ['Forms', 'Compliance'] },
-  { slug: 'duct-leakage-testing', title: 'Duct Leakage Testing in California: What to Expect', excerpt: 'Duct leakage testing is one of the most common HERS requirements. Learn what it measures, when it\'s required, and how to prepare for a clean test.', tags: ['HVAC', 'HERS'] },
-  { slug: 'heat-pump-water-heater-title-24', title: 'Heat Pump Water Heater Requirements Under California Title 24', excerpt: 'The 2022 standards made heat pump water heaters the baseline for new single-family homes, and the 2025 code extends that to multifamily. What that means.', tags: ['HVAC', 'Compliance'] },
-  { slug: 'performance-path-title-24', title: 'The Performance Path to Title 24 Compliance: How Heat Pumps, Mini Splits, and R-21 Work Together', excerpt: 'How the Title 24 performance path lets you trade efficiency measures \u2014 heat pump water heaters, ductless mini splits, R-21 insulation \u2014 for design freedom.', tags: ['Compliance', 'HVAC'] },
-  { slug: 'hvac-replacement-hers-rater', title: 'HVAC Replacement and Title 24: When Do You Need a HERS Rater?', excerpt: 'Replacing an HVAC system in California often triggers HERS verification. Learn when it applies and what tests are required.', tags: ['HVAC', 'HERS'] },
-  { slug: "refrigerant-charge-verification", title: "Refrigerant Charge Verification (RCV) in California: When It's Required and How It Works", excerpt: "Under the 2025 code's prescriptive rules, refrigerant charge verification is required for heat pumps in every climate zone. Here is when RCV applies, how raters test it, and what the refrigerant transition means.", tags: ["HVAC", "HERS"] },
-  { slug: "quality-insulation-installation-qii", title: "Quality Insulation Installation (QII): What It Is and How to Pass the Inspection", excerpt: "QII is a multi-visit rater inspection of your insulation and air sealing before drywall. Learn when it is required, how the stages work, and the common fail points.", tags: ["Insulation", "HERS"] },
-  { slug: "how-to-find-cf3r-registry", title: "How to Find Your CF2R and CF3R Documents in the California Data Registry", excerpt: "Your installation and verification certificates live in an ECC-Provider registry, not at the CEC. Here is how to get copies and fix missing paperwork at final inspection.", tags: ["Forms", "ECC"] },
-  { slug: "hvac-changeout-permit-california", title: "Do You Need a Permit to Replace an AC or Furnace in California?", excerpt: "Replacing an AC or furnace in California needs a permit, and the job usually needs duct testing and often refrigerant charge verification. Here is how it works and what skipping it costs.", tags: ["HVAC", "Compliance"] },
+/** The reading order, and the line under each title. Titles and tags come from the guides. */
+const LIST = [
+  { slug: 'adu-title-24-requirements', excerpt: 'Detached, attached or garage conversion: how the energy code treats each kind of ADU, when solar is required, and which HERS tests to expect.' },
+  { slug: 'hers-test-cost', excerpt: 'What drives the price of HERS and ECC verification for a changeout, an ADU or a new home, and how to avoid paying for a retest.' },
+  { slug: '2025-energy-code-changes', excerpt: 'The 2025 code took effect January 1, 2026. HERS became ECC, heat pumps moved further toward the baseline, and insulation and window minimums got tighter.' },
+  { slug: 'what-is-a-hers-rater', excerpt: 'Learn what a HERS Rater does, how the role is transitioning to ECC Rater under the 2025 energy code, and how to find one for your California project.' },
+  { slug: 'cf2r-vs-cf3r', excerpt: 'Understanding the difference between CF2R installer certificates and CF3R verifier certificates for Title 24 compliance.' },
+  { slug: 'title-24-compliance-guide', excerpt: 'A complete guide to navigating California\'s Title 24 energy code for new construction and major renovations.' },
+  { slug: 'what-is-acceptance-testing', excerpt: 'Title 24 acceptance testing explained: what it covers, when it\'s required, and how to find a certified tester.' },
+  { slug: 'hers-vs-ecc-rater', excerpt: 'HERS and ECC raters are the same certified field verifier under two names. Which term applies depends on your permit date, and the person who prepares your CF1R is a different role.' },
+  { slug: 'title-24-solar-requirements', excerpt: 'California requires solar PV on most new construction and battery storage on some building types. What Title 24 mandates, how the size is set, and what\'s exempt.' },
+  { slug: 'what-is-a-cf1r', excerpt: 'The CF1R is the certificate of compliance for a residential project. Learn what it contains, who prepares it, and how it connects to the CF2R and CF3R.' },
+  { slug: 'duct-leakage-testing', excerpt: 'Duct leakage testing is one of the most common HERS requirements. Learn what it measures, when it\'s required, and how to prepare for a clean test.' },
+  { slug: 'heat-pump-water-heater-title-24', excerpt: 'Under the 2025 code a heat pump water heater is the baseline for new single-family homes in every climate zone. Replacements follow a different rule.' },
+  { slug: 'performance-path-title-24', excerpt: 'How the Title 24 performance path lets you trade efficiency measures \u2014 heat pump water heaters, ductless mini splits, R-21 insulation \u2014 for design freedom.' },
+  { slug: 'hvac-replacement-hers-rater', excerpt: 'Replacing an HVAC system in California often triggers HERS verification. Learn when it applies and what tests are required.' },
+  { slug: 'refrigerant-charge-verification', excerpt: "Under the 2025 code's prescriptive rules, refrigerant charge verification is required for heat pumps in every climate zone. Here is when RCV applies, how raters test it, and what the refrigerant transition means." },
+  { slug: 'quality-insulation-installation-qii', excerpt: "QII is a multi-visit rater inspection of your insulation and air sealing before drywall. Learn when it is required, how the stages work, and the common fail points." },
+  { slug: 'how-to-find-cf3r-registry', excerpt: "Your installation and verification certificates live in an ECC-Provider registry, not at the CEC. Here is how to get copies and fix missing paperwork at final inspection." },
+  { slug: 'hvac-changeout-permit-california', excerpt: "Replacing an AC or furnace in California needs a permit, and the job usually needs duct testing and often refrigerant charge verification. Here is how it works and what skipping it costs." },
 ]
+
+const articles = LIST.map(({ slug, excerpt }) => {
+  const { title, tags } = ARTICLES[slug]
+  return { slug, title, tags, excerpt }
+})
 
 export default function ResourcesPage() {
   return (
@@ -38,9 +45,9 @@ export default function ResourcesPage() {
         rather than the people who wrote it.
       </p>
 
-      {/* A reading list, not a card grid. These are eleven articles of the
-          same kind; identical bordered cards made them look like eleven
-          products to choose between. */}
+      {/* A reading list, not a card grid. These are articles of the same
+          kind; identical bordered cards made them look like products to choose
+          between. */}
       <ul className="mt-10 border-t border-ink">
         {articles.map(article => (
           <li key={article.slug} className="border-b border-rule">

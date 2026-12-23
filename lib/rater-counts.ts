@@ -1,5 +1,5 @@
 import { cache } from 'react'
-import { supabase } from '@/lib/supabase'
+import { supabase, type Rater } from '@/lib/supabase'
 import { CITIES } from '@/lib/california-data'
 import { displayServices } from '@/lib/categories'
 
@@ -159,17 +159,27 @@ export async function ratersByCounty(): Promise<Map<string, number> | null> {
 }
 
 /**
- * Distinct raters covering at least one county in a zone. Counted with an
- * overlap query rather than by summing the per-county numbers, which would
- * count a rater serving four counties in the zone four times.
+ * Raters covering at least one county in a zone: the first PLACE_CARD_LIMIT to
+ * draw, and how many there are in all. One query answers both, so the heading
+ * count cannot disagree with the cards. It is an overlap query rather than a sum
+ * of the per-county numbers, which would count a rater serving four counties in
+ * the zone four times. Same order as the county pages.
+ *
+ * Null on failure, so the page can leave the list out instead of claiming that
+ * nobody serves the zone.
  */
-export async function ratersInZone(countySlugs: readonly string[]): Promise<number | null> {
-  if (!countySlugs.length) return 0
-  const { count, error } = await supabase
+export async function ratersInZone(
+  countySlugs: readonly string[],
+): Promise<{ raters: Rater[]; total: number } | null> {
+  if (!countySlugs.length) return { raters: [], total: 0 }
+  const { data, count, error } = await supabase
     .from('raters')
-    .select('id', { count: 'exact', head: true })
+    .select('*', { count: 'exact' })
     .in('status', ['approved', 'featured'])
     .overlaps('counties_served', countySlugs as string[])
-  if (error) return null
-  return count ?? 0
+    .order('status', { ascending: false })
+    .order('id', { ascending: true })
+    .range(0, PLACE_CARD_LIMIT - 1)
+  if (error || !data) return null
+  return { raters: data as Rater[], total: count ?? data.length }
 }

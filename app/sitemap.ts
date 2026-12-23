@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase'
 import { cityIsIndexable, countyHasListings, placeListingCounts } from '@/lib/rater-counts'
 import { RESOURCE_DATES } from '@/lib/resource-dates'
 import { LEGAL_UPDATED } from '@/lib/legal-dates'
+import { ZONE_CONTENT_UPDATED } from '@/lib/zone-content'
 
 const BASE_URL = SITE_URL
 
@@ -138,12 +139,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry(`/directory/county/${county.slug}`, 'weekly', 0.7, countyDates.get(county.slug)),
   )
 
-  // Sixteen climate-zone pages. A zone page counts the raters covering any of
-  // its counties, so its date is the newest listing among those counties; a
-  // zone nobody covers yet has no date to give.
+  // Sixteen climate-zone pages. A zone page lists the raters covering any of
+  // its counties under its own explainer, so it last changed with the newer of
+  // the two.
   const zonePages = CZ_NUMBERS.map(zone => {
     const { full, partial } = countiesForZone(zone)
-    const date = latest(...[...full, ...partial].map(slug => countyDates.get(slug)))
+    const date = latest(
+      parse(ZONE_CONTENT_UPDATED),
+      ...[...full, ...partial].map(slug => countyDates.get(slug)),
+    )
     return entry(`/directory/zone/${zone}`, 'weekly', 0.7, date)
   })
 
