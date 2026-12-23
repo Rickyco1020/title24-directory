@@ -12,8 +12,10 @@ import {
 } from '@/lib/rater-counts'
 import { chargeCheck, cityDescription, cityIntro, cityTitle } from '@/lib/city-copy'
 import { itemListJsonLd } from '@/lib/schema'
+import { cityFaqs, tallyForFaq } from '@/lib/city-faq'
 import RaterCard from '@/components/RaterCard'
 import Breadcrumb from '@/components/Breadcrumb'
+import FaqSection from '@/components/FaqSection'
 import ZoneSheet from '@/components/ZoneSheet'
 import ZoneLinks from '@/components/ZoneLinks'
 import Link from 'next/link'
@@ -178,6 +180,21 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     ],
   }
 
+  // Questions answered from this city's own listings and zones. Only when every
+  // rater naming the city is in hand: the answers count certification numbers,
+  // which the tally above does not carry, and a count of the first fifty rows
+  // is not a count of the group. Empty for a city with too little to say.
+  const faqs = listsCityCapped
+    ? []
+    : cityFaqs({
+        name: city.name,
+        county: city.county,
+        raters: tallyForFaq(listsCity),
+        countyWide: countyOnlyTotal > 0,
+        zones,
+        zonesAreCountys: !zonesAreExact,
+      })
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(jsonLd) }} />
@@ -337,6 +354,12 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
             </p>
           </div>
         </section>
+
+        <FaqSection
+          faqs={faqs}
+          heading={`Common questions about raters in ${city.name}`}
+          className="mt-16 border-t border-ink pt-8"
+        />
 
         <p className="mt-12 border-t border-rule pt-5 text-sm">
           <Link
