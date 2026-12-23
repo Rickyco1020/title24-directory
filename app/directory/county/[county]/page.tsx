@@ -125,8 +125,9 @@ export default async function CountyPage({ params }: { params: Promise<{ county:
   const count = shown.length > 0 ? (placeCounts?.counties.get(countySlug) ?? shown.length) : 0
   const capped = count > shown.length
 
-  // Everything below is counted from the listings, on this request. Nothing is
-  // typed in, so a county's numbers move when its listings do.
+  // Everything below is counted from the listings each time the page is
+  // rendered. Nothing is typed in, so a county's numbers move when its listings
+  // do.
   const roster = await trustedRoster(countySlug, count)
   // Cities in this county that a listing names, with the same count the city
   // page prints. Empty when the tally could not be read.
