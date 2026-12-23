@@ -31,4 +31,10 @@ export const RESOURCE_DATES: Record<string, { published: string; updated: string
   'quality-insulation-installation-qii': { published: '2026-10-05', updated: '2026-12-22' },
   'how-to-find-cf3r-registry': { published: '2026-10-05', updated: '2026-12-22' },
   'hvac-changeout-permit-california': { published: '2026-10-05', updated: '2026-10-05' },
+  'title-24-commissioning-requirements': { published: '2026-12-22', updated: '2026-12-22' },
+  'air-balancing-title-24': { published: '2026-12-22', updated: '2026-12-22' },
+  'hvac-airflow-fan-efficacy-testing': { published: '2026-12-22', updated: '2026-12-22' },
+  'ventilation-range-hood-verification': { published: '2026-12-22', updated: '2026-12-22' },
+  'mechanical-acceptance-testing': { published: '2026-12-22', updated: '2026-12-22' },
+  'lighting-controls-acceptance-testing': { published: '2026-12-22', updated: '2026-12-22' },
 }

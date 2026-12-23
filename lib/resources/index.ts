@@ -17,6 +17,12 @@ import refrigerantChargeVerification from './refrigerant-charge-verification'
 import qualityInsulationInstallationQii from './quality-insulation-installation-qii'
 import howToFindCf3rRegistry from './how-to-find-cf3r-registry'
 import hvacChangeoutPermitCalifornia from './hvac-changeout-permit-california'
+import title24CommissioningRequirements from './title-24-commissioning-requirements'
+import airBalancingTitle24 from './air-balancing-title-24'
+import hvacAirflowFanEfficacyTesting from './hvac-airflow-fan-efficacy-testing'
+import ventilationRangeHoodVerification from './ventilation-range-hood-verification'
+import mechanicalAcceptanceTesting from './mechanical-acceptance-testing'
+import lightingControlsAcceptanceTesting from './lighting-controls-acceptance-testing'
 
 /**
  * Every resource guide, keyed by its URL slug. One file per guide in this
@@ -42,4 +48,10 @@ export const ARTICLES: Record<string, Article> = {
   'quality-insulation-installation-qii': qualityInsulationInstallationQii,
   'how-to-find-cf3r-registry': howToFindCf3rRegistry,
   'hvac-changeout-permit-california': hvacChangeoutPermitCalifornia,
+  'title-24-commissioning-requirements': title24CommissioningRequirements,
+  'air-balancing-title-24': airBalancingTitle24,
+  'hvac-airflow-fan-efficacy-testing': hvacAirflowFanEfficacyTesting,
+  'ventilation-range-hood-verification': ventilationRangeHoodVerification,
+  'mechanical-acceptance-testing': mechanicalAcceptanceTesting,
+  'lighting-controls-acceptance-testing': lightingControlsAcceptanceTesting,
 }
