@@ -35,6 +35,13 @@
  *     energy modeling, load calculations, plan review, design or permits.
  *   - No phone numbers, emails, web addresses, prices or licence numbers in the
  *     text, and no phone numbers, emails or street addresses in the quotes.
+ *   - CalCERTS is never presented as a current credential or registry, even
+ *     where the firm's own site still says so. Naming the changeover
+ *     ("CalCERTS-to-CHEERS") is allowed.
+ *   - "Certified", "certification", "certificate" and "accredited" appear only
+ *     for a listing whose page shows a certification number a visitor can look
+ *     up. An entry says so with `shows_certification_number`; without it the
+ *     wording is refused. The site checks nobody's credentials.
  *   - A listing marked `publish` has About text; one that is not has a reason
  *     in `held` and carries no text.
  *
@@ -66,6 +73,12 @@ type Published = {
   business_name: string
   website: string
   publish: true
+  /**
+   * The listing's page shows a certification number. Read from the live listing
+   * pages on 2026-12-23: read them again before relying on it, because a number
+   * can be added or removed after that. Absent means no number.
+   */
+  shows_certification_number?: true
   /** Another domain the listed website sends visitors to. Almost always absent. */
   source_domains?: string[]
   source_urls: string[]
@@ -106,6 +119,12 @@ const PRIVATE: [RegExp, string][] = [
   [/\$\s?\d/, 'a price'],
   [/\b(lic(ense|ence)?\.? ?(no\.?|number|#)|cslb ?#)/i, 'a licence number'],
 ]
+/** CalCERTS in any of the spellings firms use: CalCerts, CalCERT, Cal-CERTS, CALCERTS. */
+const CALCERTS = /cal\s*-?\s*certs?/i
+/** Naming the move from CalCERTS to CHEERS is not a claim to hold a CalCERTS credential. */
+const CALCERTS_CHANGEOVER = /calcerts-to-cheers/gi
+/** Certified, certification, certificate, certifying, accredited, with any prefix such as "CHEERS-". */
+const CERTIFIED = /\b[\w-]*(?:certif|accredit)\w*/i
 /** Cut from quotes and replaced with [phone number] or [street address]. */
 const QUOTE_PRIVATE: [RegExp, string][] = [
   [/[\w.+-]+@[\w-]+\.[a-z]{2,}/i, 'an email address'],
@@ -189,6 +208,17 @@ function problemsWith(l: Listing): string[] {
   for (const [pattern, label] of PRIVATE) {
     const m = text.match(pattern)
     if (m) say(`contains ${label}: "${m[0]}"`)
+  }
+  // The firm's site may still say it: the page would publish it as today's credential.
+  const calcerts = text.replace(CALCERTS_CHANGEOVER, ' ').match(CALCERTS)
+  if (calcerts) say(`presents CalCERTS as a current credential or registry: "${calcerts[0]}"`)
+  if ('shows_certification_number' in l && l.shows_certification_number !== true) {
+    say('shows_certification_number must be true or left out')
+  }
+  // The business name is left out, so a firm called "Certified Air Balance" is not caught by its name.
+  if (!l.shows_certification_number) {
+    const m = withoutName.match(CERTIFIED)
+    if (m) say(`says "${m[0]}" but the listing shows no certification number`)
   }
   if (/\u2014/.test(text)) say('contains an em dash')
   if (text.includes('$t24j$')) say('contains the migration quoting tag')

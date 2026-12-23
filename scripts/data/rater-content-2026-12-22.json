@@ -241,6 +241,7 @@
       "business_name": "ACCO Engineered Systems",
       "website": "https://accoes.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://www.accoes.com/about/",
         "https://www.accoes.com/about/locations/",
@@ -756,6 +757,7 @@
       "business_name": "Air Balance Co., Inc.",
       "website": "https://airbalanceco.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://www.airbalanceco.com/about/",
         "https://www.airbalanceco.com/services/test-balance-of-air-hydronics/",
@@ -1030,6 +1032,7 @@
       "business_name": "Air Control Balancing, Inc.",
       "website": "https://aircontrolbalancing.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://aircontrolbalancing.com/air-control-balancing-about-us/",
         "https://aircontrolbalancing.com/air-control-balancing-contact-us/",
@@ -2302,6 +2305,7 @@
       "business_name": "Balance America, Inc.",
       "website": "https://balanceamericainc.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://balanceamericainc.com/",
         "https://balanceamericainc.com/f/hvac-testing-balancing-why-it-matters"
@@ -3058,6 +3062,7 @@
       "business_name": "California Energy Code Compliance",
       "website": "https://www.eccraters.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://www.eccraters.com/about",
         "https://www.eccraters.com/what-is-ecc",
@@ -4172,6 +4177,7 @@
       "business_name": "Certified Air Balance Co., Inc.",
       "website": "http://certifiedairbalance.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "http://certifiedairbalance.com/",
         "http://certifiedairbalance.com/contact.html"
@@ -4334,6 +4340,7 @@
       "business_name": "Circo System Balance, Inc.",
       "website": "https://circobalance.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://circobalance.com/"
       ],
@@ -6213,6 +6220,7 @@
       "business_name": "Emcor Services Mesa Energy Systems",
       "website": "https://mesaenergy.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://mesaenergy.com/about-us",
         "https://mesaenergy.com/services/energy-solutions",
@@ -6795,6 +6803,7 @@
       "business_name": "Equal Air Balance Co.",
       "website": "https://equalairbalance.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://equalairbalance.com/",
         "https://equalairbalance.com/contactus.html",
@@ -8774,6 +8783,7 @@
       "business_name": "Inland Air Balance, Inc.",
       "website": "https://inlandairbalance.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://inlandairbalance.com/services/",
         "https://inlandairbalance.com/",
@@ -9453,6 +9463,7 @@
       "business_name": "M2 Mechanical",
       "website": "https://m2-mechanical.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://www.m2-mechanical.com/about",
         "https://www.m2-mechanical.com/",
@@ -9668,6 +9679,7 @@
       "business_name": "Matrix Air & Hydronic Balancing Co.",
       "website": "https://matrixairbalance.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://matrixairbalance.com/about/",
         "https://matrixairbalance.com/contact/",
@@ -10291,6 +10303,7 @@
       "business_name": "MBO Inc.",
       "website": "http://mbo1.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "http://www.mbo1.com/about",
         "http://www.mbo1.com/",
@@ -10493,6 +10506,7 @@
       "business_name": "MESA3",
       "website": "https://mesa3.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://www.mesa3.com/",
         "https://www.mesa3.com/contact-us",
@@ -10768,6 +10782,7 @@
       "business_name": "MTB",
       "website": "https://mtb-hvac.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://www.mtb-hvac.com/",
         "https://www.mtb-hvac.com/who-are-we.html",
@@ -10984,6 +10999,7 @@
       "business_name": "National Air Balance Company, Inc.",
       "website": "https://nabco.biz/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://www.nabco.biz/",
         "https://www.nabco.biz/contact",
@@ -11653,6 +11669,7 @@
       "business_name": "Penn Air Control",
       "website": "http://pennairgroup.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "http://pennairgroup.com/engineering.php",
         "http://pennairgroup.com/locations.php",
@@ -11903,6 +11920,7 @@
       "business_name": "Peterson Mechanical, Inc.",
       "website": "https://petersonmechanical.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://petersonmechanical.com/",
         "https://petersonmechanical.com/hvac-service/",
@@ -12345,6 +12363,7 @@
       "business_name": "Precision Air Balance Co., Inc.",
       "website": "http://precisionairbalance.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "http://precisionairbalance.com/",
         "http://precisionairbalance.com/index.php?page=services",
@@ -14379,6 +14398,7 @@
       "business_name": "Superior Test & Balance",
       "website": "http://superiortab.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "http://www.superiortab.com/about",
         "http://www.superiortab.com/"
@@ -15551,6 +15571,7 @@
       "business_name": "University Mechanical & Engineering Contractors, Inc.",
       "website": "https://umec-ca.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://umec-ca.com/about-us/history",
         "https://umec-ca.com/services/energy-management",
@@ -15921,6 +15942,7 @@
       "business_name": "Western Allied Corporation",
       "website": "https://wasocal.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://www.wasocal.com/",
         "https://www.wasocal.com/services/construction/",
@@ -16117,6 +16139,7 @@
       "business_name": "Zenergy Consultants",
       "website": "https://zenergyconsultants.com/",
       "publish": true,
+      "shows_certification_number": true,
       "source_urls": [
         "https://www.zenergyconsultants.com/",
         "https://www.zenergyconsultants.com/ecc",
