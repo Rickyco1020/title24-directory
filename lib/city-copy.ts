@@ -91,7 +91,7 @@ export function cityDescription({
   countyWide: boolean
 }): string {
   if (!raters) {
-    return `Find certified HERS raters, ECC raters, and Title 24 acceptance testers in ${name}, California.`
+    return `Find HERS and ECC raters, commissioning agents and Title 24 acceptance testers in ${name}, California.`
   }
   if (raters.count === 0) {
     return countyWide
@@ -102,7 +102,7 @@ export function cityDescription({
   const one = raters.count === 1
   const lead = `${raters.count} Title 24 ${one ? 'rater names' : 'raters name'} ${name}, CA in ${one ? 'its' : 'their'} service area`
   const offered = listOf(rankedServices(raters.services).map(s => s.short))
-  const withServices = offered ? `${lead}: ${offered}.` : `${lead}.`
+  const withServices = offered ? `${lead}. Services: ${offered}.` : `${lead}.`
   const place = `${county} County`
   const zoneText = `climate ${zones.length === 1 ? 'zone' : 'zones'} ${listOf(zones)}`
   // Zones go first when it runs long, then the county, then the services.
@@ -158,7 +158,8 @@ export function cityIntro({
           ? `1 rater in this directory names ${name} in its service area.`
           : `${count} raters in this directory name ${name} in their service area.`,
     services: count === 0 ? null : servicesSentence(raters),
-    location: `${name} is in ${county} County`,
+    // 'Los Angeles is in Los Angeles County' says nothing twice.
+    location: `${name === county ? 'The city' : name} is in ${county} County`,
     pointer: count === 0 && countyWide ? 'Raters who cover the whole county are listed below.' : null,
   }
 }
@@ -196,11 +197,11 @@ export function chargeCheck({
     return (
       `${place} is split between climate ${zoneText(zones)}, and the line matters if you are replacing an air conditioner. ` +
       `Under ${rules}, a rater has to verify the refrigerant charge in ${zoneText(covered)} but not in ${zoneText(exempt)}. ` +
-      `Heat pumps need that check in every zone. Look up the project address before you book.`
+      `Heat pumps need that check in every zone, unless they are packaged units charged at the factory. Look up the project address before you book.`
     )
   }
   const where = `climate ${zoneText(zones)}`
   return covered.length
-    ? `Under ${rules}, a new or altered air conditioner in ${where} needs its refrigerant charge verified by a rater, and so does a heat pump. On much of the coast that check covers heat pumps only.`
-    : `Under ${rules}, a new or altered heat pump in ${where} needs its refrigerant charge verified by a rater. An air conditioner does not, though it would in most inland zones.`
+    ? `Under ${rules}, a new or altered air conditioner in ${where} needs its refrigerant charge verified by a rater, and so does a heat pump. Packaged units charged at the factory are exempt. On much of the coast the check covers heat pumps only.`
+    : `Under ${rules}, a new or altered heat pump in ${where} needs its refrigerant charge verified by a rater. An air conditioner does not, though it would in most inland zones. Packaged units charged at the factory are exempt.`
 }

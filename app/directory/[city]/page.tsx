@@ -306,7 +306,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           <div className="border-t border-ink py-14 text-center">
             <p className="text-xl font-bold text-ink">No raters listed yet in {city.name}</p>
             <p className="mx-auto mt-2 mb-7 max-w-[50ch] text-[0.95rem]">
-              Be the first Title 24 rater listed in {city.name} and start picking up local leads.
+              Be the first Title 24 rater listed in {city.name}.
             </p>
             <Link href="/get-listed" className="btn-accent px-5 py-2.5 text-sm">
               Get listed free

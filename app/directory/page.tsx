@@ -303,7 +303,7 @@ async function DirectoryResults({ searchParams }: { searchParams: Record<string,
       return (
         <NoResults
           title={`No raters serving ${countyList(zipScope.counties)} yet`}
-          body={`${zipScope.zip} is in ${countyList(zipScope.counties)}. Browse every California rater, or be the first listed in this area.`}
+          body={`${zipScope.zip} is in ${countyList(zipScope.counties)}. Browse all listings, or be the first listed in this area.`}
         />
       )
     }
@@ -311,7 +311,7 @@ async function DirectoryResults({ searchParams }: { searchParams: Record<string,
       return (
         <NoResults
           title={`No raters serving ${place.label} yet`}
-          body="Browse every California rater, or be the first listed in this area."
+          body="Browse all listings, or be the first listed in this area."
         />
       )
     }
@@ -320,7 +320,7 @@ async function DirectoryResults({ searchParams }: { searchParams: Record<string,
       return (
         <NoResults
           title={`No ${label ? `${label}s` : 'raters'}${county ? ` serving ${countyList([slugify(county)])}` : ''} yet`}
-          body="Browse every California rater, or be the first listed in this area."
+          body="Browse all listings, or be the first listed in this area."
         />
       )
     }

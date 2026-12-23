@@ -38,7 +38,7 @@ export async function generateMetadata({
     // The layout appends " | Title 24 Directory" — 21 characters — so this
     // half has to stay short or the site name is what Google truncates.
     title: `HERS Raters in Climate Zone ${zone}, CA`,
-    description: `Certified HERS and ECC raters, commissioning agents, and acceptance testers across CEC building climate zone ${zone}, California — ${counties} counties.`,
+    description: `HERS and ECC raters, commissioning agents and acceptance testers in the ${counties === 1 ? 'one California county' : `${counties} California counties`} that CEC climate zone ${zone} reaches, plus what the zone means for a project.`,
     alternates: { canonical: absoluteUrl(`/directory/zone/${zone}`) },
   }
 }
@@ -113,7 +113,7 @@ export default async function ZonePage({ params }: { params: Promise<{ zone: str
           Title 24 raters in <span className="marked">climate zone {zone}</span>.
         </h1>
         <p className="mt-4 max-w-[50ch] text-[0.98rem] leading-relaxed">
-          Pick your county below to see who covers it. CEC building climate zone {zone} covers{' '}
+          Pick your county below to see who covers it. CEC building climate zone {zone} reaches into{' '}
           {countyCount} California {countyCount === 1 ? 'county' : 'counties'}.
         </p>
 

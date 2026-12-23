@@ -14,7 +14,7 @@ import { absoluteUrl } from '@/lib/site'
 export const metadata: Metadata = {
   title: 'Title 24 Directory | Find HERS & ECC Raters in California',
   description:
-    'Find certified HERS raters, ECC raters, commissioning agents, and acceptance testers across California. Free directory, instant results.',
+    'Find HERS and ECC raters, commissioning agents and acceptance testers across California. Free to search by city, county, ZIP or climate zone.',
   // The homepage is reachable as /, /?ref=…, and via the apex→www redirect.
   // Without this, each of those is a candidate for the indexed URL.
   alternates: { canonical: absoluteUrl('/') },
@@ -184,8 +184,7 @@ export default async function HomePage() {
               Are you a certified rater?
             </h2>
             <p className="mt-2 max-w-[52ch] text-[0.95rem] text-accent-wash">
-              Get listed in the directory GCs search when they need someone before an inspection.
-              Free, and it stays free.
+              Get listed where builders can find you by city, county or ZIP. Free, and it stays free.
             </p>
           </div>
           <Link href="/get-listed" className="btn-cta px-6 py-3.5 text-[0.95rem]">
@@ -200,7 +199,7 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <h2 className="text-[clamp(1.4rem,2.6vw,1.85rem)] font-bold">What are you looking for?</h2>
         <p className="mt-2 max-w-[56ch] text-[0.95rem]">
-          Three certifications, three different scopes of work. Pick the one your permit calls for.
+          Three services, three different scopes of work. Pick the one your permit calls for.
         </p>
 
         <ul className="mt-8 border-t border-ink">

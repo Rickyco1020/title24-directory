@@ -83,9 +83,10 @@ const zoned = (zonesAreCountys: boolean) =>
   cityDescription({ name: 'Avalon', county: 'Los Angeles', zones: ['6', '8'], zonesAreCountys, raters: raters(1, { hers: 1 }), countyWide: true })
 check('description, own zones', zoned(false).endsWith(' Los Angeles County, climate zones 6 and 8.'), zoned(false))
 check('description, county zones', zoned(true).endsWith(' Los Angeles County spans climate zones 6 and 8.'), zoned(true))
-check('Avalon only has its county\'s zones', !cityZonesAreExact('avalon', 'los-angeles'))
+check('Bradbury only has its county\'s zones', !cityZonesAreExact('bradbury', 'los-angeles'))
+check('Fort Bragg is Zone 1, not Ukiah\'s Zone 2', zonesForCity('fort-bragg').join() === '1')
+check('Thousand Oaks includes Newbury Park', zonesForCity('thousand-oaks').join() === '6,9')
 check('Los Angeles has its own zones', cityZonesAreExact('los-angeles', 'los-angeles'))
-check('Fort Bragg is in a one-zone county', cityZonesAreExact('fort-bragg', 'mendocino'))
 
 // ---- every real city, worst case ----------------------------------------
 

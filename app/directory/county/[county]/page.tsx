@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ county: s
   const hasListings = countyHasListings(await placeListingCounts(), county.slug)
   return {
     title: countyTitle(county.name),
-    description: `Find certified HERS raters, ECC raters, and Title 24 acceptance testers in ${county.name} County, California.`,
+    description: `Find HERS and ECC raters, commissioning agents and Title 24 acceptance testers in ${county.name} County, California.`,
     alternates: { canonical: absoluteUrl(`/directory/county/${county.slug}`) },
     // 64 city and 24 county pages currently render zero listings, which makes
     // them ~95% identical to each other: the only per-page variables are the
@@ -120,11 +120,12 @@ export default async function CountyPage({ params }: { params: Promise<{ county:
           Title 24 raters serving <span className="marked">{county.name} County</span>.
         </h1>
         <p className="mt-4 max-w-[50ch] text-[0.98rem] leading-relaxed">
-          Certified HERS and ECC raters, commissioning agents, and acceptance testers covering{' '}
-          {county.name} County, California
+          {count > 0
+            ? `HERS and ECC raters, commissioning agents and acceptance testers covering ${county.name} County, California`
+            : `No rater covers ${county.name} County, California in this directory yet`}
           {zones.length > 0 && (
             <>
-              , which spans CEC <ZoneLinks zones={zones} />
+              . The county {zones.length === 1 ? 'is in' : 'spans'} CEC <ZoneLinks zones={zones} />
             </>
           )}
           .
@@ -170,7 +171,7 @@ export default async function CountyPage({ params }: { params: Promise<{ county:
           <div className="border-t border-ink py-14 text-center">
             <p className="text-xl font-bold text-ink">No raters listed yet in {county.name} County</p>
             <p className="mx-auto mt-2 mb-7 max-w-[50ch] text-[0.95rem]">
-              Be the first Title 24 rater listed here and pick up the local leads.
+              Be the first Title 24 rater listed here.
             </p>
             <Link href="/get-listed" className="btn-accent px-5 py-2.5 text-sm">
               Get listed free
