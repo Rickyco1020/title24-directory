@@ -76,7 +76,7 @@ async function verifyZone(zone: string) {
   const hrefs = new Set(all(main, /href="\/directory\/([^"/#?]+)"/g))
   check(`${path} largest cities`, largestCities.every(slug => hrefs.has(slug)))
 
-  const total = Number(text.match(/(\d+) raters? serves? climate zone/)?.[1] ?? 0)
+  const total = Number(text.match(/(\d+) raters? covers? counties in climate zone/)?.[1] ?? 0)
   same(`${path} count in the sheet matches the heading`, Number(text.match(/Raters (\d+) Counties/)?.[1]), total)
   const cards = unique(all(main, /href="(\/directory\/rater\/[^"#?]+)"/g))
   same(`${path} cards drawn`, cards.length, Math.min(total, PLACE_CARD_LIMIT))
@@ -133,7 +133,8 @@ async function verifyGuide(slug: string) {
   same(`${path} related links`, all(relatedHtml ?? '', /href="\/resources\/([^"]+)"/g), related)
 
   // Closing call to action.
-  const aside = main.match(/<aside[\s\S]*?<\/aside>/)?.[0] ?? ''
+  // Four guides also carry the "Need the report first?" aside, which has data-module.
+  const aside = main.match(/<aside (?!data-module)[\s\S]*?<\/aside>/)?.[0] ?? ''
   check(`${path} call to action`, visible(aside).includes('Find a rater in your area'))
   const target = place ? `/directory/${place.kind === 'county' ? 'county/' : ''}${place.slug}` : '/directory'
   same(`${path} call to action links`, all(aside, /href="([^"]+)"/g), place ? [target, '/directory'] : [target])

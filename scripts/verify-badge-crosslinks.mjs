@@ -79,8 +79,8 @@ const beforeModule = (pages.get(guide('title-24-compliance-guide'))?.html ?? '')
 const lastHeading = text([...beforeModule.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].at(-1)?.[1] ?? '')
 check('compliance guide: module follows the CF1R section', lastHeading.startsWith('The Three Documents') ? [] : [`it follows "${lastHeading}"`])
 check(
-  'T24Studio is linked only from the module and the /resources index',
-  differs(where(h => /href="https?:\/\/(www\.)?t24studio\.com/.test(h)), [...moduleGuides, ...raters, '/resources']),
+  'T24Studio is linked only from the module',
+  differs(where(h => /href="https?:\/\/(www\.)?t24studio\.com/.test(h)), [...moduleGuides, ...raters]),
 )
 check(
   'no T24Studio link in a header, nav or footer',
