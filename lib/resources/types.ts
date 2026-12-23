@@ -20,9 +20,4 @@ export type Article = {
   place?: ArticlePlace
   /** Pages the article cites, from lib/sources.ts. None, no Sources block. */
   sources?: Source[]
-  /**
-   * Where the "Need the report first?" module goes. Four guides carry it and no
-   * others. `afterHeading` is a section heading, word for word.
-   */
-  reportFirst?: 'end' | { afterHeading: string }
 }

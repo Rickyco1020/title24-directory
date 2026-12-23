@@ -86,7 +86,6 @@ For background, read [What is a CF1R?](/resources/what-is-a-cf1r) and [Californi
     },
   ],
   related: ['what-is-a-cf1r', 'title-24-compliance-guide', 'hers-vs-ecc-rater'],
-  reportFirst: 'end',
 }
 
 export default article

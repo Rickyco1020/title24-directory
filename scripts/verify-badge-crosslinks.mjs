@@ -1,27 +1,23 @@
 /**
- * Checks the badge, the "Need the report first?" module and the Sources blocks
- * on every page in the sitemap. Read-only: it only sends GET requests.
+ * Checks the badge and the Sources blocks on every page in the sitemap, and that
+ * no page sends readers to T24Studio: the directory advertises field services
+ * only, never CF1R or modeling work. Read-only: it only sends GET requests.
  *
  *   node scripts/verify-badge-crosslinks.mjs --base http://localhost:3000
  *   node scripts/verify-badge-crosslinks.mjs --base https://www.title24directory.com
  *
  * Run it after merging anything that touches the guides or the rater page: the
- * module and the sources are optional fields, so losing one breaks no build.
+ * sources are an optional field, so losing one breaks no build.
  */
 const arg = process.argv.indexOf('--base')
 const base = (arg > 0 ? process.argv[arg + 1] : 'http://localhost:3000').replace(/\/+$/, '')
 
-const MODULE_GUIDES = ['performance-path-title-24', 'title-24-compliance-guide', 'what-is-a-cf1r', 'what-is-a-hers-rater']
 const SOURCE_GUIDES = ['2025-energy-code-changes', 'hers-vs-ecc-rater', 'how-to-find-cf3r-registry', 'title-24-compliance-guide', 'what-is-a-hers-rater']
 const CEC = 'https://www.energy.ca.gov/programs-and-topics/programs/'
 const SOURCE_URLS = [
   CEC + 'home-energy-rating-system-hers-program/home-energy-rating-system',
   CEC + 'energy-code-compliance-program/ecc-providers-energy-code-compliance',
 ]
-// The approved wording, repeated here so an edit to the component is noticed.
-const MODULE_TEXT =
-  "Need the report first? A rater verifies what's actually installed — but that happens after the permit, and the permit needs a Title 24 report (CF1R) first. If you don't have yours yet, T24Studio prepares performance-path Title 24 reports for ADUs, homes, and small commercial projects across California. get a Title 24 report (CF1R) from T24Studio"
-const LINE_TEXT = 'Need the CF1R before field verification? T24Studio does Title 24 reports'
 const BADGE_TEXT = 'Listed in the Title 24 Directory'
 
 let failures = 0
@@ -33,8 +29,6 @@ function check(name, problems, detail = '') {
 }
 const unescape = s =>
   s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&')
-const text = html => unescape(html.replace(/<!--.*?-->/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
-const asides = html => html.match(/<aside data-module="report-first"[\s\S]*?<\/aside>/g) ?? []
 const badges = html =>
   [...html.matchAll(/<code[^>]*>([\s\S]*?)<\/code>/g)].map(m => unescape(m[1])).filter(s => s.startsWith('<a '))
 
@@ -68,23 +62,10 @@ const differs = (actual, expected) => [
 check('sitemap has pages, including listings', paths.length && raters.length ? [] : ['none found'], `${paths.length} pages, ${raters.length} listings`)
 check('every page answers 200', paths.filter(p => pages.get(p).status !== 200))
 
-const moduleGuides = MODULE_GUIDES.map(guide)
-check('module on the 4 guides and every rater page, nowhere else', differs(where(h => asides(h).length > 0), [...moduleGuides, ...raters]))
-check('never twice on a page', where(h => asides(h).length > 1))
-check('approved wording', [
-  ...moduleGuides.filter(p => text(asides(pages.get(p)?.html ?? '')[0] ?? '') !== MODULE_TEXT),
-  ...raters.filter(p => text(asides(pages.get(p).html)[0] ?? '') !== LINE_TEXT),
-])
-const beforeModule = (pages.get(guide('title-24-compliance-guide'))?.html ?? '').split('<aside data-module="report-first"')[0]
-const lastHeading = text([...beforeModule.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].at(-1)?.[1] ?? '')
-check('compliance guide: module follows the CF1R section', lastHeading.startsWith('The Three Documents') ? [] : [`it follows "${lastHeading}"`])
 check(
-  'T24Studio is linked only from the module',
-  differs(where(h => /href="https?:\/\/(www\.)?t24studio\.com/.test(h)), [...moduleGuides, ...raters]),
-)
-check(
-  'no T24Studio link in a header, nav or footer',
-  where(h => (h.match(/<(header|nav|footer)\b[\s\S]*?<\/\1>/g) ?? []).some(x => x.includes('t24studio.com'))),
+  'no page links to T24Studio or names it',
+  // The contact address on the legal pages is at that domain; it isn't a pitch.
+  where(h => /href="https?:\/\/(www\.)?t24studio\.com|t24 ?studio(?!\.com)/i.test(h)),
 )
 
 const sourceGuides = SOURCE_GUIDES.map(guide)

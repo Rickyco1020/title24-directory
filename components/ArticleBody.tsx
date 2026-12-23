@@ -19,16 +19,8 @@ import { parseInline, type ArticleText, type Block, type Inline } from '@/lib/ar
  * single-asterisk italics) is printed as typed, and lib/article-text.test.ts
  * fails on it. Links take root-relative paths only, so article copy cannot
  * carry an outbound or `javascript:` URL; see isSitePath in lib/article-text.ts.
- *
- * `insert` puts one block after the section with that exact heading.
  */
-export default function ArticleBody({
-  text,
-  insert,
-}: {
-  text: ArticleText
-  insert?: { afterHeading: string; node: React.ReactNode }
-}) {
+export default function ArticleBody({ text }: { text: ArticleText }) {
   return (
     // Body copy is capped at 68ch. Run full-width, long-form prose here reached
     // about 110 characters a line, past the point where the eye reliably finds
@@ -44,7 +36,6 @@ export default function ArticleBody({
           <div className="mt-3">
             <Blocks blocks={section.blocks} />
           </div>
-          {section.heading === insert?.afterHeading && insert.node}
         </section>
       ))}
     </div>
