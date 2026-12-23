@@ -41,6 +41,10 @@ const WHO = [
     role: 'Acceptance testers',
     work: 'You test non-residential mechanical, lighting or envelope systems (NRCA).',
   },
+  {
+    role: 'Air balancing firms',
+    work: 'You test, adjust and balance HVAC airflow. If that is all you do, tick only that box.',
+  },
 ]
 
 /** Sits between the page's lead paragraph and the form. */
@@ -58,8 +62,7 @@ export function ListingIntro() {
           ))}
         </dl>
         <p>
-          We don&rsquo;t list people who only write CF1R reports or do energy modeling. If you also
-          do air balancing, there is no checkbox for it, so put it in your description.
+          We don&rsquo;t list people who only write CF1R reports or do energy modeling.
         </p>
         <p>
           Everything you enter below is public once the listing is approved, including your name,

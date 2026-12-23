@@ -33,6 +33,26 @@ export const CATEGORIES = [
 
 export type CategoryValue = typeof CATEGORIES[number]['value']
 
+// Air balancing is a field service the directory lists, but it is not one of
+// the Title 24 roles above: it has no certificate code, no directory filter and
+// no row on the homepage. It is here so a firm that only balances air can get
+// listed without ticking a role it does not hold, and so a rater who also
+// balances air can say so. Stored in `services` like any category.
+export const AIR_BALANCING = {
+  value: 'air_balancing',
+  label: 'Air Balancing',
+  description: 'Testing, adjusting and balancing the airflow of HVAC systems',
+} as const
+
+/** Every service a listing can carry: what the Get Listed and admin forms offer. */
+export const LISTING_SERVICES = [...CATEGORIES, AIR_BALANCING] as const
+
+/** True for a listing whose only service is air balancing. */
+export function isAirBalancingOnly(services: readonly string[] | null | undefined): boolean {
+  const shown = displayServices(services)
+  return shown.length === 1 && shown[0] === AIR_BALANCING.value
+}
+
 /** Retired category values mapped to the value that replaced them. */
 export const CATEGORY_ALIASES: Record<string, string> = {
   ecc: 'hers',
@@ -48,6 +68,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   ecc: 'HERS / ECC Rater',
   commissioning: 'Commissioning Agent',
   acceptance_testing: 'Acceptance Tester',
+  air_balancing: 'Air Balancing',
 }
 
 /** Resolve a stored or query-string value to its current category value. */

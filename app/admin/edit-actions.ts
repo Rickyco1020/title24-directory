@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { createServiceClient, type Rater } from '@/lib/supabase'
 import { isAuthenticated, updateRaterStatus } from './actions'
 import { isHttpUrl } from '@/lib/security'
-import { CATEGORIES, displayServices } from '@/lib/categories'
+import { LISTING_SERVICES, displayServices } from '@/lib/categories'
 import { CA_COUNTIES, CITIES, cityName } from '@/lib/california-data'
 import { countiesForZone } from '@/lib/climate-zones'
 import { CZ_NUMBERS } from '@/lib/zone-map'
@@ -134,10 +134,10 @@ export async function saveListingEdit(_prev: EditState, formData: FormData): Pro
 
   const before = snapshotEditable(rater)
 
-  // Values the form may submit: the current categories and counties, plus
+  // Values the form may submit: the current services and counties, plus
   // anything already stored on this row (so a legacy value can be kept, but no
   // new ones invented).
-  const allowedServices = new Set<string>([...CATEGORIES.map(c => c.value), ...before.services])
+  const allowedServices = new Set<string>([...LISTING_SERVICES.map(c => c.value), ...before.services])
   const allowedCounties = new Set<string>([...CA_COUNTIES.map(c => c.slug), ...before.counties_served])
   const limit = descriptionLimit(rater.description)
 

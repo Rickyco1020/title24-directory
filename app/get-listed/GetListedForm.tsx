@@ -3,7 +3,7 @@ import { useActionState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { submitListing } from './actions'
 import { HONEYPOT_FIELD, HONEYPOT_STYLE } from '@/lib/forms'
-import { CATEGORIES } from '@/lib/categories'
+import { AIR_BALANCING, LISTING_SERVICES } from '@/lib/categories'
 import { CA_COUNTIES } from '@/lib/california-data'
 import Link from 'next/link'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -110,8 +110,8 @@ export default function GetListedForm({ intro, details }: { intro: ReactNode; de
     <div className="mx-auto max-w-2xl px-4 pb-20 pt-12 sm:px-6">
       <h1 className="text-[clamp(1.7rem,3.4vw,2.4rem)] font-bold">Get listed, free</h1>
       <p className="mt-3 max-w-[56ch] leading-relaxed">
-        For certified HERS and ECC raters, commissioning agents, and acceptance testers working in
-        California. No fee, no account, no renewal.
+        For HERS and ECC raters, commissioning agents, acceptance testers and air balancing firms
+        working in California. No fee, no account, no renewal.
       </p>
 
       {intro}
@@ -168,7 +168,7 @@ export default function GetListedForm({ intro, details }: { intro: ReactNode; de
                 <span className="ml-1 text-accent" aria-hidden="true">*</span>
               </p>
               <div className="cell-grid">
-                {CATEGORIES.map(cat => (
+                {LISTING_SERVICES.map(cat => (
                   <label
                     key={cat.value}
                     className="flex cursor-pointer items-start gap-3 bg-surface px-4 py-3 transition-colors hover:bg-sunk"
@@ -181,7 +181,12 @@ export default function GetListedForm({ intro, details }: { intro: ReactNode; de
                     />
                     <span>
                       <span className="block text-sm font-medium text-ink">{cat.label}</span>
-                      <span className="mt-0.5 block text-xs leading-relaxed">{cat.description}</span>
+                      <span className="mt-0.5 block text-xs leading-relaxed">
+                        {cat.description}
+                        {/* The other three are roles a firm may not hold. This says
+                            ticking one of them is not the price of getting listed. */}
+                        {cat.value === AIR_BALANCING.value && '. If this is all you do, tick only this box.'}
+                      </span>
                     </span>
                   </label>
                 ))}
@@ -239,7 +244,7 @@ export default function GetListedForm({ intro, details }: { intro: ReactNode; de
             maxLength={500}
             value={description}
             onChange={e => setDescription(e.target.value)}
-            placeholder="What you do, what you're certified for, and anything a GC would want to know before calling."
+            placeholder="What you do, where you work, and anything a GC would want to know before calling."
             className={inputClass(false)}
           />
           <p className="t-label mt-1.5 text-right">{description.length} / 500</p>

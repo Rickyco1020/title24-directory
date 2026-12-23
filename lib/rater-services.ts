@@ -50,6 +50,13 @@ const SERVICES_BY_CATEGORY: Record<string, readonly RaterService[]> = {
         'Checks and documents that the HVAC and mechanical systems in a non-residential building were installed correctly and run the way the owner and designer intended.',
     },
   ],
+  air_balancing: [
+    {
+      name: 'Air balancing',
+      description:
+        'Measures the airflow at the supply and return outlets of an HVAC system, then adjusts dampers and fan speed until each space gets the airflow the design calls for.',
+    },
+  ],
 }
 
 /** The usual services for a listing's stored categories, each one once. */

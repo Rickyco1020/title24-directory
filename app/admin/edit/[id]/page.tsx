@@ -3,7 +3,8 @@ import type { Metadata } from 'next'
 import { createServiceClient, type Rater } from '@/lib/supabase'
 import { raterPath } from '@/lib/rater-path'
 import { isAuthenticated } from '../../actions'
-import { CATEGORIES, CATEGORY_LABELS, displayServices } from '@/lib/categories'
+import { CATEGORY_LABELS, LISTING_SERVICES, displayServices } from '@/lib/categories'
+import { certifiedWithoutNumber } from '@/lib/certified'
 import { CA_COUNTIES, cityName, countyName } from '@/lib/california-data'
 import {
   EDITABLE_FIELDS,
@@ -57,10 +58,10 @@ export default async function EditListingPage({
     .maybeSingle()
   const original = (audit?.original ?? null) as EditableSnapshot | null
 
-  // Checkbox options: the current categories/counties, plus any legacy value
+  // Checkbox options: the current services/counties, plus any legacy value
   // already stored on this row so it can be kept or unticked, never lost.
   const services = displayServices(rater.services)
-  const serviceOptions: Option[] = CATEGORIES.map(c => ({ value: c.value, label: c.label }))
+  const serviceOptions: Option[] = LISTING_SERVICES.map(c => ({ value: c.value, label: c.label }))
   for (const s of services) {
     if (!serviceOptions.some(o => o.value === s)) serviceOptions.push({ value: s, label: CATEGORY_LABELS[s] ?? s })
   }
@@ -139,6 +140,14 @@ export default async function EditListingPage({
       {saved === '0' && (
         <p role="status" className="mb-6 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
           No changes to save.
+        </p>
+      )}
+
+      {/* Not a block: a wrong phone number still has to be fixable first. */}
+      {certifiedWithoutNumber(rater) && (
+        <p role="status" className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          This listing says &ldquo;certified&rdquo; but shows no certification number. Take the word out of the
+          description, or add the number.
         </p>
       )}
 
