@@ -81,9 +81,15 @@ same('every guide has dates and every date has a guide', Object.keys(RESOURCE_DA
 const listed = [...readFileSync('app/resources/page.tsx', 'utf8').matchAll(/\{ slug: '([^']+)'/g)].map(m => m[1])
 same('/resources lists every guide once', [...listed].sort(), [...slugs].sort())
 
+same(
+  'the "Need the report first?" module is on the four agreed guides only',
+  slugs.filter(slug => ARTICLES[slug].reportFirst).sort(),
+  ['performance-path-title-24', 'title-24-compliance-guide', 'what-is-a-cf1r', 'what-is-a-hers-rater'],
+)
+
 for (const slug of slugs) {
   const article = ARTICLES[slug]
-  const { faqs, related, place } = article
+  const { faqs, related, place, sources, reportFirst } = article
   const text = parseArticle(article.content)
   const dates = RESOURCE_DATES[slug]
 
@@ -115,6 +121,11 @@ for (const slug of slugs) {
   if (related) {
     check(`${slug}: three different related guides`, related.length === 3 && new Set(related).size === 3)
     check(`${slug}: related guides exist`, related.every(r => r in ARTICLES && r !== slug), related.join(', '))
+  }
+  if (sources) check(`${slug}: sources are https links`, sources.length > 0 && sources.every(s => s.url.startsWith('https://')))
+  if (typeof reportFirst === 'object') {
+    // A heading that no longer matches would drop the module without a word.
+    check(`${slug}: reportFirst names a heading`, text.sections.some(s => s.heading === reportFirst.afterHeading), reportFirst.afterHeading)
   }
   if (place) {
     check(

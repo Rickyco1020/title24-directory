@@ -11,7 +11,9 @@ import { parseFaqs } from '@/lib/faqs'
 import { escapeForJsonLd, safeExternalUrl } from '@/lib/security'
 import { formatPhone, telHref, truncateForMeta } from '@/lib/format'
 import Breadcrumb from '@/components/Breadcrumb'
+import BadgeSection from '@/components/BadgeSection'
 import FaqSection from '@/components/FaqSection'
+import { ReportFirstLine } from '@/components/ReportFirst'
 import type { Metadata } from 'next'
 import { absoluteUrl } from '@/lib/site'
 import { isUuid, raterPath } from '@/lib/rater-path'
@@ -331,6 +333,8 @@ export default async function RaterProfilePage({ params }: { params: Promise<{ s
         </p>
       </section>
 
+      <ReportFirstLine />
+
       {/* Same escape hatch the directory cards carry — a seeded business landing
           on its own profile needs a path to claim or remove it. */}
       {rater.source === 'seeded' && (
@@ -341,6 +345,9 @@ export default async function RaterProfilePage({ params }: { params: Promise<{ s
           </Link>
         </p>
       )}
+
+      {/* The stored slug only, never raterPath(): that falls back to the UUID. */}
+      <BadgeSection slug={rater.slug} />
 
       <div className="mt-14 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-rule pt-5">
         <Link

@@ -1,4 +1,5 @@
 import type { Faq } from '@/lib/faqs'
+import type { Source } from '@/lib/sources'
 
 /** The directory page an article's closing call to action points at. */
 export type ArticlePlace = { kind: 'county' | 'city'; slug: string }
@@ -17,4 +18,11 @@ export type Article = {
   related?: string[]
   /** Omit unless the article has a real tie to one place; the default is /directory. */
   place?: ArticlePlace
+  /** Pages the article cites, from lib/sources.ts. None, no Sources block. */
+  sources?: Source[]
+  /**
+   * Where the "Need the report first?" module goes. Four guides carry it and no
+   * others. `afterHeading` is a section heading, word for word.
+   */
+  reportFirst?: 'end' | { afterHeading: string }
 }

@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createHash, timingSafeEqual } from 'crypto'
+import { raterPath } from '@/lib/rater-path'
 
 // No fallback password. The admin panel lists every submitter's name, email and
 // phone number, so a well-known default is the same as no password at all — if
@@ -59,12 +60,9 @@ export async function updateRaterStatus(id: string, status: 'approved' | 'featur
   if (!(await isAuthenticated())) throw new Error('Not authorised')
 
   const supabase = createServiceClient()
-  // Read before the write: a rejected row is gone afterwards.
-  const { data: before } = await supabase
-    .from('raters')
-    .select('status, cities_served')
-    .eq('id', id)
-    .maybeSingle()
+  // Read before the write: a rejected row is gone afterwards. '*' because naming
+  // `slug` fails the whole query before migration 007.
+  const { data: before } = await supabase.from('raters').select('*').eq('id', id).maybeSingle()
 
   if (status === 'rejected') {
     await supabase.from('raters').delete().eq('id', id)
@@ -72,11 +70,18 @@ export async function updateRaterStatus(id: string, status: 'approved' | 'featur
     await supabase.from('raters').update({ status }).eq('id', id)
   }
 
+  // Rejecting a listing that was never public changes no page.
+  if (!before || (status === 'rejected' && before.status === 'pending')) return
+
+  // Get Listed tells submitters their page address while they wait. Anyone who
+  // opens it early gets a 404, and that 404 is cached for a day like any other
+  // render, so without this an approved page could stay missing.
+  revalidatePath(raterPath(before))
+  // The badge picker there lists live listings only.
+  revalidatePath('/get-listed')
   // A city page is indexable only while a published rater names the city, so
   // this can flip it. The pages refresh daily and the sitemap hourly; refreshing
   // both together keeps the sitemap from listing a page that still says noindex.
-  // Rejecting a listing that was never public changes neither.
-  if (!before || (status === 'rejected' && before.status === 'pending')) return
   const named = new Set<string>((before.cities_served as string[] | null) ?? [])
   for (const city of CITIES) if (named.has(city.slug)) revalidatePath(`/directory/${city.slug}`)
   revalidatePath('/sitemap.xml')

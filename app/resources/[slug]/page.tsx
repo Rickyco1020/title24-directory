@@ -3,6 +3,7 @@ import Link from 'next/link'
 import ArticleBody from '@/components/ArticleBody'
 import Breadcrumb from '@/components/Breadcrumb'
 import FaqSection from '@/components/FaqSection'
+import { ReportFirstModule } from '@/components/ReportFirst'
 import type { Metadata } from 'next'
 import { CONTENTS_LABEL_ID, CONTENTS_MIN_WORDS, FAQ_ID, parseArticle, wordCount } from '@/lib/article-text'
 import { cityName, countyName } from '@/lib/california-data'
@@ -52,7 +53,7 @@ export default async function ResourceArticlePage({ params }: { params: Promise<
   if (!article) notFound()
 
   const { published, updated } = RESOURCE_DATES[slug]
-  const { faqs = [], related = [], place } = article
+  const { faqs = [], related = [], sources = [], reportFirst, place } = article
   const text = parseArticle(article.content)
   const contents =
     wordCount(article) > CONTENTS_MIN_WORDS
@@ -118,7 +119,10 @@ export default async function ResourceArticlePage({ params }: { params: Promise<
         )}
 
         <div className="mt-10">
-          <ArticleBody text={text} />
+          <ArticleBody
+            text={text}
+            insert={typeof reportFirst === 'object' ? { ...reportFirst, node: <ReportFirstModule /> } : undefined}
+          />
         </div>
 
         {faqs.length > 0 && (
@@ -126,6 +130,27 @@ export default async function ResourceArticlePage({ params }: { params: Promise<
             {/* The heading is sized to match the article's own H2s. */}
             <FaqSection faqs={faqs} heading={FAQ_HEADING} className="[&>h2]:text-[1.3rem] [&>h2]:leading-snug" />
           </div>
+        )}
+
+        {reportFirst === 'end' && <ReportFirstModule />}
+
+        {/* Typed data rather than links in the copy, which stays internal-only
+            (see components/ArticleBody.tsx). `data-module` keeps these clicks
+            out of the rater counts in ConversionTracking. */}
+        {sources.length > 0 && (
+          <section data-module="sources" className="mt-12 border-t border-rule pt-6">
+            <h2 className="text-base font-bold">Sources</h2>
+            <ul className="mt-3 max-w-[68ch] space-y-3 text-sm leading-relaxed">
+              {sources.map(source => (
+                <li key={source.url}>
+                  <a href={source.url} target="_blank" rel="noopener" className="text-accent underline decoration-accent-rule underline-offset-2 hover:decoration-accent">
+                    {source.title}
+                  </a>
+                  {source.note && <span className="block">{source.note}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </article>
 

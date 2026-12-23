@@ -1,3 +1,4 @@
+import { CEC_ECC_PROVIDERS, CEC_HERS_PROVIDERS } from '@/lib/sources'
 import type { Article } from './types'
 
 const article: Article = {
@@ -96,6 +97,8 @@ When you need a verifier, [find a certified HERS or ECC rater](/directory) or [f
     },
   ],
   related: ['what-is-a-cf1r', 'cf2r-vs-cf3r', '2025-energy-code-changes'],
+  sources: [CEC_HERS_PROVIDERS, CEC_ECC_PROVIDERS],
+  reportFirst: { afterHeading: 'The Three Documents a Residential Project Runs On' },
 }
 
 export default article

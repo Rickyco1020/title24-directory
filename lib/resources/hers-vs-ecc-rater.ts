@@ -1,3 +1,4 @@
+import { CEC_ECC_PROVIDERS, CEC_HERS_PROVIDERS } from '@/lib/sources'
 import type { Article } from './types'
 
 const article: Article = {
@@ -82,6 +83,7 @@ Search under the combined **HERS / ECC Rater** category in the directory. Confir
     },
   ],
   related: ['what-is-a-hers-rater', 'cf2r-vs-cf3r', '2025-energy-code-changes'],
+  sources: [CEC_HERS_PROVIDERS, CEC_ECC_PROVIDERS],
 }
 
 export default article

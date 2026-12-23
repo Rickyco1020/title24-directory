@@ -29,6 +29,6 @@ export const RESOURCE_DATES: Record<string, { published: string; updated: string
   'hvac-replacement-hers-rater': { published: '2026-03-07', updated: '2026-12-22' },
   'refrigerant-charge-verification': { published: '2026-10-05', updated: '2026-10-05' },
   'quality-insulation-installation-qii': { published: '2026-10-05', updated: '2026-10-05' },
-  'how-to-find-cf3r-registry': { published: '2026-10-05', updated: '2026-10-05' },
+  'how-to-find-cf3r-registry': { published: '2026-10-05', updated: '2026-12-22' },
   'hvac-changeout-permit-california': { published: '2026-10-05', updated: '2026-10-05' },
 }

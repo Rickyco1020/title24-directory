@@ -1,3 +1,4 @@
+import { CEC_ECC_PROVIDERS, CEC_HERS_PROVIDERS } from '@/lib/sources'
 import type { Article } from './types'
 
 const article: Article = {
@@ -30,6 +31,7 @@ Minimum wall insulation went up, to R-15 in 2x4 framing and R-21 in 2x6 framing.
 
 If you are planning an ADU, addition or new home, check the permit application date first: applications submitted on or after January 1, 2026 use the 2025 rules and software, while earlier applications stay on the 2022 code. If you are replacing HVAC equipment on a 2025-code permit, expect ECC verification for the tests your equipment, ducts and climate zone trigger. And if you are a contractor, the easiest way to avoid delays under the new code is still the old one: sealed ducts, correct charge and complete paperwork before the rater shows up, with any construction-stage inspections booked early.`,
   related: ['hers-vs-ecc-rater', 'refrigerant-charge-verification', 'heat-pump-water-heater-title-24'],
+  sources: [CEC_HERS_PROVIDERS, CEC_ECC_PROVIDERS],
 }
 
 export default article
