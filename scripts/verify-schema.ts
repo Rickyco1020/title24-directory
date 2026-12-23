@@ -463,17 +463,28 @@ async function main() {
     else checkItemList(page, cells, 'county cell', origin)
   }
 
+  // A city page has two tiers and counts only the first as its own: the raters
+  // who name the city. The county-wide tier is the county page's list, so it is
+  // drawn on the city page but left out of the city's count and ItemList.
+  const tierOf = (card: Card) => {
+    const heading = textOf(byTag(closest(card.el, 'section', 'details') ?? card.el, 'h2')[0] ?? card.el)
+    return /^Also serving .+ County$/.test(heading) ? 'county' : /^Serving /.test(heading) ? 'city' : heading
+  }
+
   const empty = { city: 0, county: 0 }
   for (const [kind, pages] of [['county', counties], ['city', cities]] as const) {
     for (const page of pages.values()) {
-      const count = Number(textOf(nextElement(byTag(page.main, 'dt').find(dt => textOf(dt) === 'Raters') ?? page.main) ?? page.main))
+      const label = kind === 'city' ? 'City-specific raters' : 'Raters'
+      const own = kind === 'city' ? page.cards.filter(c => tierOf(c) === 'city') : page.cards
+      const cell = byTag(page.main, 'dt').find(dt => textOf(dt) === label)
+      const count = cell ? Number(textOf(nextElement(cell) ?? cell)) : NaN
       const capped = /Showing (the first )?\d+/.test(textOf(page.main))
-      expect('lists', count === page.cards.length || (capped && count > page.cards.length), `${page.path}: header says ${count} raters, ${page.cards.length} cards drawn`)
-      expect('lists', listed[kind].has(page.path) === page.cards.length > 0, `${page.path}: ${page.cards.length} cards, but ${listed[kind].has(page.path) ? 'in' : 'not in'} the sitemap`)
+      expect('lists', count === own.length || (capped && count > own.length), `${page.path}: "${label}" says ${count}, ${own.length} such cards drawn`)
+      expect('lists', listed[kind].has(page.path) === own.length > 0, `${page.path}: ${own.length} cards of its own, but ${listed[kind].has(page.path) ? 'in' : 'not in'} the sitemap`)
       checkBreadcrumb(page)
-      checkNodes(page, page.cards.length ? ['BreadcrumbList', 'ItemList'] : ['BreadcrumbList'])
-      if (page.cards.length) checkItemList(page, page.cards, 'card', origin)
-      else {
+      checkNodes(page, own.length ? ['BreadcrumbList', 'ItemList'] : ['BreadcrumbList'])
+      if (own.length) checkItemList(page, own, 'card', origin)
+      if (!page.cards.length) {
         empty[kind]++
         expect('lists', /No raters listed yet/.test(textOf(page.main)), `${page.path}: no cards and no "No raters listed yet" message`)
       }
@@ -486,10 +497,7 @@ async function main() {
   const namedOn = new Map<string, Set<string>>() // rater -> cities that list it specifically
   let bothGroups = 0
   for (const page of cities.values()) {
-    const groups = page.cards.map(c => {
-      const heading = textOf(byTag(closest(c.el, 'section') ?? c.el, 'h2')[0] ?? c.el)
-      return /^Raters listing .+ specifically$/.test(heading) ? 'city' : /^(Also s|S)erving /.test(heading) ? 'county' : heading
-    })
+    const groups = page.cards.map(tierOf)
     if (!page.cards.length) continue
     const unknown = groups.find(g => g !== 'city' && g !== 'county')
     expect('groups', !unknown, `${page.path}: a card is in neither group, under ${quote(unknown)}`)
