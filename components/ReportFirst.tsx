@@ -12,7 +12,7 @@
  * survive the JSX escaping rules unchanged.
  *
  * Both render an <aside data-module="report-first">, which is what the checks
- * count. `noopener` without `noreferrer`, as on /resources, so the referrer
+ * count. `noopener` without `noreferrer`, so the referrer
  * survives and the traffic is attributable; that is also why the href carries
  * no tracking parameters.
  */
