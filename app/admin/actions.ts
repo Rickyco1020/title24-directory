@@ -1,6 +1,5 @@
 'use server'
 import { createServiceClient } from '@/lib/supabase'
-import { CITIES } from '@/lib/california-data'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -76,12 +75,13 @@ export async function updateRaterStatus(id: string, status: 'approved' | 'featur
   if (before) revalidatePath(raterPath(before))
   // The badge picker there lists live listings only.
   revalidatePath('/get-listed')
-  // A city page is indexable only while a published rater names the city, so
-  // this can flip it. The pages refresh daily and the sitemap hourly; refreshing
-  // both together keeps the sitemap from listing a page that still says noindex.
-  // Rejecting a listing that was never public changes neither.
+  // Rejecting a listing that was never public changes nothing else.
   if (!before || (status === 'rejected' && before.status === 'pending')) return
-  const named = new Set<string>((before.cities_served as string[] | null) ?? [])
-  for (const city of CITIES) if (named.has(city.slug)) revalidatePath(`/directory/${city.slug}`)
+  // A listing's card is on its zone and county pages and on city pages across
+  // those counties, and it can flip whether a city is indexable. Refresh the
+  // whole section with the sitemap: a removed listing shouldn't stay up for a
+  // day, and the sitemap shouldn't name a page that still says noindex.
+  revalidatePath('/directory', 'layout')
+  revalidatePath('/')
   revalidatePath('/sitemap.xml')
 }
