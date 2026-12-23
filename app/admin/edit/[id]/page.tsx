@@ -70,11 +70,22 @@ export default async function EditListingPage({
     if (!countyOptions.some(o => o.value === c)) countyOptions.push({ value: c, label: `${c} (stored value)` })
   }
 
+  // Addresses this listing used to have, which still redirect to it. The table
+  // is missing until migration 010 runs; the form then warns that changing the
+  // address breaks links, which is true until it does.
+  const { data: formerRows, error: formerError } = await supabase
+    .from('slug_redirects')
+    .select('old_slug')
+    .eq('rater_id', id)
+    .order('created_at')
+  const formerSlugs = formerError ? undefined : (formerRows ?? []).map(r => String(r.old_slug))
+
   const initial: EditFormInitial = {
     id: rater.id,
     status: rater.status,
     // undefined hides the field: before migration 007 there is no column to edit.
     slug: 'slug' in rater ? (rater.slug ?? '') : undefined,
+    formerSlugs,
     business_name: rater.business_name ?? '',
     contact_name: rater.contact_name ?? '',
     email: rater.email ?? '',

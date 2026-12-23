@@ -9,6 +9,8 @@ export type EditFormInitial = {
   id: string
   status: 'pending' | 'approved' | 'featured'
   slug?: string
+  /** Old addresses that redirect to this listing. Undefined before migration 010. */
+  formerSlugs?: string[]
   business_name: string
   contact_name: string
   email: string
@@ -249,9 +251,16 @@ export default function EditListingForm({
           </div>
           <FieldError messages={fe.slug} />
           <p id="slug-note" className="mt-1 text-xs text-gray-500">
-            Stays the same when the business name or city changes. If you change it here, links to the current address
-            stop working.
+            Stays the same when the business name or city changes.{' '}
+            {initial.formerSlugs
+              ? 'If you change it here, the current address keeps working: it redirects to the new one.'
+              : 'If you change it here, links to the current address stop working.'}
           </p>
+          {initial.formerSlugs && initial.formerSlugs.length > 0 && (
+            <p className="mt-1 text-xs text-gray-500">
+              Former addresses that redirect here: {initial.formerSlugs.join(', ')}
+            </p>
+          )}
         </div>
       )}
 

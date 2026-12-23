@@ -110,6 +110,8 @@ function revalidateListing(paths: string[], ...rows: EditableSnapshot[]) {
  * listings only: saves, then approves exactly as the dashboard's Approve does).
  * Never changes id, created_at, source, or the featured flag. The slug changes
  * only when the operator types a new one — never because the name or city did.
+ * When it does change, the database keeps the old one as a redirect (migration
+ * 010); nothing here has to.
  */
 export async function saveListingEdit(_prev: EditState, formData: FormData): Promise<EditState> {
   // Same gate as updateRaterStatus. This is a 'use server' export, so it is a
@@ -242,10 +244,20 @@ export async function saveListingEdit(_prev: EditState, formData: FormData): Pro
       .eq('id', id)
     if (updateError) {
       // 23505 = unique violation; slug is the only unique field this writes.
+      // Migration 010 raises the same code, with "former address" in the
+      // message, for a slug another listing used to have: it still redirects
+      // there, so it cannot be handed to this one.
       if (slugChanged && updateError.code === '23505') {
+        const reserved = /former address/i.test(updateError.message ?? '')
         return {
           error: 'Fix the highlighted fields.',
-          fieldErrors: { slug: ['Another listing already uses this address'] },
+          fieldErrors: {
+            slug: [
+              reserved
+                ? 'Another listing used to have this address, and it still redirects there'
+                : 'Another listing already uses this address',
+            ],
+          },
         }
       }
       console.error('admin edit: update failed', updateError)
