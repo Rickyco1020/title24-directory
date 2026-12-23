@@ -106,7 +106,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     // covers listings with no blurb at all.
     description:
       truncateForMeta(rater.description) ??
-      `${rater.business_name} is a certified Title 24 rater serving ${counties}. View services, coverage area, and contact details.`,
+      `${rater.business_name} serves ${counties}. View services, coverage area, and contact details.`,
     alternates: { canonical: url },
     // Title, description and the generated image are filled in by Next.
     openGraph: { url },
@@ -167,6 +167,8 @@ export default async function RaterProfilePage({ params }: { params: Promise<{ s
   const zones = zonesForArea(counties, cities)
   const services = displayServices(rater.services)
   const serviceDetails = usualServices(rater.services)
+  // Seeded rows store '' for a missing blurb.
+  const description = rater.description?.trim() || undefined
   const about = rater.about?.trim()
   // Only ever emit http(s) links — a stored `javascript:` value must not become an href.
   const website = safeExternalUrl(rater.website)
@@ -175,7 +177,7 @@ export default async function RaterProfilePage({ params }: { params: Promise<{ s
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: rater.business_name,
-    description: rater.description ?? undefined,
+    description,
     telephone: rater.phone ?? undefined,
     // The business's own site or nothing: our listing is not the business's URL.
     url: website ?? undefined,
@@ -230,9 +232,9 @@ export default async function RaterProfilePage({ params }: { params: Promise<{ s
           </div>
         </div>
 
-        {rater.description && (
+        {description && (
           <p className="mt-6 max-w-[68ch] border-t border-rule pt-6 leading-relaxed">
-            {rater.description}
+            {description}
           </p>
         )}
       </header>
