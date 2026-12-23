@@ -7,7 +7,7 @@
 
 import { CITIES } from './california-data'
 import { cityZonesAreExact, zonesForCity } from './climate-zones'
-import { TITLE_BUDGET, chargeCheck, cityDescription, cityIntro, cityTitle } from './city-copy'
+import { TITLE_BUDGET, chargeCheck, cityDescription, cityIntro, cityTitle, sharedCities } from './city-copy'
 
 let passed = 0
 const failures: string[] = []
@@ -76,6 +76,56 @@ same(
   'They offer acceptance testing (7 of 8) and HERS / ECC field verification (2 of 8).',
 )
 same('services, one kind, not all', intro(raters(4, { hers: 3 })).services, 'They offer HERS / ECC field verification (3 of 4).')
+
+// ---- intro, who the raters are ------------------------------------------
+
+const who = (named: { name: string; cities: number }[], count = named.length) =>
+  cityIntro({ name: 'Avalon', county: 'Los Angeles', raters: raters(count), countyWide: true, named })
+
+same('who, not passed, no names', intro(raters(2)).focus, null)
+same('who, one', who([{ name: 'Acme Testing', cities: 3 }]).count, '1 rater in this directory names Avalon in its service area: Acme Testing.')
+same('who, one, no doubled full stop', who([{ name: 'Acme Inc.', cities: 3 }]).count, '1 rater in this directory names Avalon in its service area: Acme Inc.')
+same('who, one, only city', who([{ name: 'Acme', cities: 1 }]).focus, 'Avalon is the only city it names.')
+same('who, one, several cities', who([{ name: 'Acme', cities: 7 }]).focus, 'Avalon is one of 7 cities it names.')
+same(
+  'who, two, in the order given',
+  who([{ name: 'Acme', cities: 5 }, { name: 'Bolt Inc.', cities: 23 }]).count,
+  '2 raters in this directory name Avalon in their service area: Acme and Bolt Inc.',
+)
+same('who, two, different reach', who([{ name: 'Acme', cities: 5 }, { name: 'Bolt', cities: 23 }]).focus, 'Acme names 5 cities and Bolt names 23 cities.')
+same('who, two, one names only this city', who([{ name: 'Acme', cities: 1 }, { name: 'Bolt', cities: 4 }]).focus, 'Acme names only Avalon and Bolt names 4 cities.')
+same('who, two, same reach', who([{ name: 'Acme', cities: 12 }, { name: 'Bolt', cities: 12 }]).focus, 'Each names 12 cities in all.')
+same('who, two, neither names another', who([{ name: 'Acme', cities: 1 }, { name: 'Bolt', cities: 1 }]).focus, 'Neither names another city.')
+same('who, three, none names another', who([{ name: 'A', cities: 1 }, { name: 'B', cities: 1 }, { name: 'C', cities: 1 }]).focus, 'None of them names another city.')
+same(
+  'who, four are still named',
+  who([{ name: 'A', cities: 2 }, { name: 'B', cities: 3 }, { name: 'C', cities: 4 }, { name: 'D', cities: 9 }]).count,
+  '4 raters in this directory name Avalon in their service area: A, B, C and D.',
+)
+const five = [1, 1, 3, 4, 9].map((cities, i) => ({ name: `R${i}`, cities }))
+same('who, five are not named', who(five).count, '5 raters in this directory name Avalon in their service area.')
+same('who, five, some name only this city', who(five).focus, '2 of them name no other city.')
+same('who, five, one names only this city', who(five.map((r, i) => ({ ...r, cities: i ? 5 : 1 }))).focus, '1 of them names no other city.')
+same('who, five, all name others', who(five.map(r => ({ ...r, cities: 6 }))).focus, null)
+// A capped page holds fifty of sixty: a sentence about fifty would read as about all.
+same('who, some of them is not all of them', who([{ name: 'Acme', cities: 2 }], 60).count, '60 raters in this directory name Avalon in their service area.')
+same('who, some of them, no focus', who([{ name: 'Acme', cities: 2 }], 60).focus, null)
+check('who, the count still leads', /^\d+ raters? in this directory/.test(who(five).count) && /^1 rater in/.test(who([{ name: '24 Hour Testing', cities: 2 }]).count))
+
+// ---- intro, the cities sharing its raters --------------------------------
+
+const cityRow = (name: string) => ({ slug: name.toLowerCase().replace(/ /g, '-'), name })
+const also = (count: number, names: string[]) => sharedCities({ county: 'Los Angeles', count, shared: names.map(cityRow) })
+same('shared, none', also(2, []), null)
+same('shared, no raters', also(0, ['Glendale']), null)
+same('shared, one rater', also(1, ['Glendale'])!.lead, 'It also names')
+same('shared, two raters', also(2, ['Glendale'])!.lead, 'Both also name')
+same('shared, more raters', also(3, ['Glendale'])!.lead, 'All 3 also name')
+same('shared, names the county', also(2, ['Glendale'])!.tail, ' in Los Angeles County.')
+same('shared, short list is whole', also(1, ['A', 'B', 'C'])!.more, 0)
+const long = also(1, ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'])!
+same('shared, long list is cut', long.cities.length, 6)
+same('shared, and says how many are left', long.more, 3)
 
 // ---- zones -------------------------------------------------------------
 
