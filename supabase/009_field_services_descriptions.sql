@@ -1,7 +1,7 @@
 -- title24directory.com — listing descriptions advertise field services only
 --
 -- The directory covers field verification (CF3R), acceptance testing (NRCA),
--- commissioning (NRCX) and air balancing. 23 descriptions that we wrote when
+-- commissioning (NRCX) and air balancing. 21 descriptions that we wrote when
 -- seeding listings also advertised CF1R reports, Title 24 calculations, reports
 -- or documentation, load calculations or energy modeling. This takes those words
 -- out and adds no claims.
@@ -12,6 +12,13 @@
 --
 -- To undo, run the UPDATE again with old_text and new_text swapped in the
 -- SET and WHERE lines.
+--
+-- Two more listings, Energy Consult LLC and Title 24 Calcs, are report and
+-- calculation businesses: their own sites offer Title 24 reports, CF1R and
+-- energy modeling, and no field testing. They come off the public directory
+-- (status pending) instead of having their descriptions trimmed. Nothing is
+-- deleted, and their descriptions are left as they were. Either can be
+-- approved again in /admin if the firm shows it does field work.
 --
 -- Run it before deploying, or allow a day for cached pages to refresh.
 
@@ -32,10 +39,6 @@ UPDATE raters AS r
   ('188ddfe7-a264-402c-993a-804b3cb5e948',
    'testing and verification along with Title 24 calculations and CF1R creation, including',
    'testing and verification, including'),
-  -- Energy Consult LLC
-  ('344cd84c-691f-4286-812b-843a53477dde',
-   'An energy consulting company producing residential and commercial Title 24 energy reports and compliance certificates, with HERS registration handled as part of the documentation process.',
-   'An energy consulting company that handles HERS registration.'),
   -- BR Energy Solutions
   ('4a1b37dd-2a79-49d9-965f-c6b10b5b0ffe',
    'providing Title 24 compliance documentation, HERS/ECC testing, Manual J/S/D HVAC design and CALGreen documentation',
@@ -88,10 +91,6 @@ UPDATE raters AS r
   ('b69eedc9-6aa5-42f2-a124-da82258a42b1',
    'HERS testing and Title 24 reports for residential',
    'HERS testing for residential'),
-  -- Title 24 Calcs
-  ('d1bccb6f-6d67-4016-84c4-2ccbed3a0941',
-   'Prepares Title 24 energy compliance reports and CF1R documentation for residential new construction, ADUs, room additions and alterations, plus commercial envelope, mechanical and lighting reports. The company also handles HERS registration',
-   'Handles HERS registration'),
   -- Allied HERS Testing
   ('ffdc5e9d-3124-40aa-9a4e-57d02b5692e7',
    'also prepares CF1R, CF2R and CF3R compliance documentation',
@@ -116,6 +115,17 @@ UPDATE raters AS r
  WHERE r.id = e.id::uuid
    AND r.source = 'seeded'
    AND position(e.old_text IN r.description) > 0;
+
+-- Report and calculation businesses come off the public directory.
+-- To undo, set status back to 'approved' for the same two ids.
+UPDATE raters
+   SET status = 'pending'
+ WHERE id IN (
+         '344cd84c-691f-4286-812b-843a53477dde',  -- Energy Consult LLC
+         'd1bccb6f-6d67-4016-84c4-2ccbed3a0941'   -- Title 24 Calcs
+       )
+   AND source = 'seeded'
+   AND status IN ('approved', 'featured');
 
 COMMIT;
 
