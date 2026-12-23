@@ -67,7 +67,7 @@ That is why design changes after permit need care. If you swap windows, HVAC equ
 - **Mid-construction substitutions** of equipment, windows or insulation made without checking them against the CF1R.
 - **Wrong code cycle.** The applicable code is set by the permit application date: on or after January 1, 2026 means the 2025 Energy Code. A report done for the wrong cycle has to be redone.
 
-For the whole process, see the [California Title 24 compliance guide](/resources/title-24-compliance-guide). To compare the next two forms, read [CF2R vs CF3R: what’s the difference?](/resources/cf2r-vs-cf3r), and see [what is a HERS rater?](/resources/what-is-a-hers-rater) for the verification step. When you are ready to schedule testing, [find a certified HERS or ECC rater](/directory).`,
+For the whole process, see the [California Title 24 compliance guide](/resources/title-24-compliance-guide). To compare the next two forms, read [CF2R vs CF3R: what’s the difference?](/resources/cf2r-vs-cf3r), and see [what is a HERS rater?](/resources/what-is-a-hers-rater) for the verification step. When you are ready to schedule testing, [find a HERS or ECC rater](/directory).`,
   faqs: [
     {
       q: 'Is the CF1R the same thing as a Title 24 report?',

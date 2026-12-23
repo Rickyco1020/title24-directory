@@ -68,7 +68,7 @@ So on a 2025-code project, ask for an ECC rater and expect the paperwork to be r
 
 ## How to Hire Well
 
-Book early. Some inspections, QII especially, have a narrow window before walls close. Confirm the rater is certified for your project’s code cycle. Make sure the system will be running and charged on test day, with attic, crawl space and equipment access clear. Choose a rater who lists your city or county in their service area, because long travel affects scheduling. You can [find a certified HERS or ECC rater](/directory) or start with [raters in Los Angeles County](/directory/county/los-angeles). For pricing, see [what a HERS test costs](/resources/hers-test-cost).
+Book early. Some inspections, QII especially, have a narrow window before walls close. Confirm the rater is certified for your project’s code cycle. Make sure the system will be running and charged on test day, with attic, crawl space and equipment access clear. Choose a rater who lists your city or county in their service area, because long travel affects scheduling. You can [find a HERS or ECC rater](/directory) or start with [raters in Los Angeles County](/directory/county/los-angeles). For pricing, see [what a HERS test costs](/resources/hers-test-cost).
 
 If a test fails, the contractor fixes the problem and the rater retests. The passing, registered CF3R is what the building department needs at final. Raters who want to be listed can [get listed free as a rater](/get-listed).`,
   faqs: [

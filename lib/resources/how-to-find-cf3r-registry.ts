@@ -57,7 +57,7 @@ Selling a house with an open HVAC permit can become a negotiation point for buye
 
 ## Find a rater to finish the job
 
-If you need a new rater to complete testing or replace one who has stopped responding, search certified ECC and HERS raters by city, county or climate zone in the [Title 24 Directory](/directory). For example, try [San Jose](/directory/san-jose) or [Orange County](/directory/county/orange).`,
+If you need a new rater to complete testing or replace one who has stopped responding, search ECC and HERS raters by city, county or climate zone in the [Title 24 Directory](/directory). For example, try [San Jose](/directory/san-jose) or [Orange County](/directory/county/orange).`,
   related: ['cf2r-vs-cf3r', 'hvac-changeout-permit-california', 'what-is-a-cf1r'],
   place: { kind: 'county', slug: 'orange' },
   sources: [CEC_HERS_PROVIDERS, CEC_ECC_PROVIDERS],

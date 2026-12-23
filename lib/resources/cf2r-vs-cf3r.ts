@@ -70,7 +70,7 @@ The measure does not pass, and the failure is recorded in the registry. The job 
 
 ## The Bottom Line
 
-CF2R is the installer’s declaration for the work performed. CF3R is the independent rater’s result, only for the measures that need field verification. On a project that needs verification, both are registered and both are checked, so final depends on having the right ones signed by the right people. If you need copies later, see [how to find CF2R and CF3R documents](/resources/how-to-find-cf3r-registry). To line up a verifier, [find a certified HERS or ECC rater](/directory), and read [what is a HERS rater?](/resources/what-is-a-hers-rater) for more on the role. Raters can [get listed free](/get-listed).`,
+CF2R is the installer’s declaration for the work performed. CF3R is the independent rater’s result, only for the measures that need field verification. On a project that needs verification, both are registered and both are checked, so final depends on having the right ones signed by the right people. If you need copies later, see [how to find CF2R and CF3R documents](/resources/how-to-find-cf3r-registry). To line up a verifier, [find a HERS or ECC rater](/directory), and read [what is a HERS rater?](/resources/what-is-a-hers-rater) for more on the role. Raters can [get listed free](/get-listed).`,
   faqs: [
     {
       q: 'Can the installing contractor sign the CF3R if they are also a certified rater?',

@@ -73,7 +73,7 @@ Also check battery-ready requirements on the plans. For one and two unit homes w
 - **Builder or GC:** coordinates the sequence, collects the paperwork and calls for final.
 - **Building department:** approves the CF1R with the permit and checks the required CF2Rs and CF3Rs at final.
 
-When you need a verifier, [find a certified HERS or ECC rater](/directory) or [find raters by climate zone](/directory/zone/9).`,
+When you need a verifier, [find a HERS or ECC rater](/directory) or [find raters by climate zone](/directory/zone/9).`,
   faqs: [
     {
       q: 'Which code cycle applies to my project, 2022 or 2025?',

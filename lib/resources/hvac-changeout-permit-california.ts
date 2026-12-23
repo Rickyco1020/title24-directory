@@ -49,7 +49,7 @@ You'll pay the permit fee, which varies by jurisdiction, and the rater's fee for
 
 ## Find a rater for your change-out
 
-Most contractors already work with a rater, but you can choose your own or compare options. Search certified ECC and HERS raters by city, county or climate zone in the [Title 24 Directory](/directory), or start with [Los Angeles](/directory/los-angeles).`,
+Most contractors already work with a rater, but you can choose your own or compare options. Search ECC and HERS raters by city, county or climate zone in the [Title 24 Directory](/directory), or start with [Los Angeles](/directory/los-angeles).`,
   related: ['hvac-replacement-hers-rater', 'duct-leakage-testing', 'how-to-find-cf3r-registry'],
   place: { kind: 'city', slug: 'los-angeles' },
 }

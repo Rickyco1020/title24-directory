@@ -175,7 +175,7 @@ export default async function ResourceArticlePage({ params }: { params: Promise<
       <aside className="mt-16 border-t border-ink pt-8">
         <h2 className="text-lg font-bold">Find a rater in your area</h2>
         <p className="mt-2 max-w-[56ch] text-[0.95rem]">
-          Search certified HERS and ECC raters, commissioning agents, and acceptance testers across
+          Search HERS and ECC raters, commissioning agents, and acceptance testers across
           California by city, county, or ZIP.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">

@@ -59,7 +59,7 @@ The insulation installer completes the installation certificate (CF2R) and regis
 
 ## Book a QII rater before you frame
 
-QII has to be scheduled around your framing and insulation dates, so line up your rater early. Search certified raters by city, county or climate zone in the [Title 24 Directory](/directory), or start with a local page like [San Bernardino County](/directory/county/san-bernardino).`,
+QII has to be scheduled around your framing and insulation dates, so line up your rater early. Search raters by city, county or climate zone in the [Title 24 Directory](/directory), or start with a local page like [San Bernardino County](/directory/county/san-bernardino).`,
   related: ['adu-title-24-requirements', 'performance-path-title-24', 'hers-test-cost'],
   place: { kind: 'county', slug: 'san-bernardino' },
 }

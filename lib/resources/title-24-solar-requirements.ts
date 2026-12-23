@@ -77,7 +77,7 @@ The CF1R, the solar plans and the installed array all have to agree, so the ener
 
 Run the solar calculation before the roof design is final. Orientation, dormers, vents and rooftop equipment all compete for the same unshaded area. Keep the required kW number in the project file from the CF1R stage on, and document any exemption instead of assuming it. Settle the classification question first: if the project is an addition or conversion, there may be no PV requirement to plan around.
 
-For more, see [what is a CF1R?](/resources/what-is-a-cf1r) and [Title 24 requirements for ADUs](/resources/adu-title-24-requirements). You can also [find a certified HERS or ECC rater](/directory) for the field verification your project needs, or browse [raters in Climate Zone 15](/directory/zone/15).`,
+For more, see [what is a CF1R?](/resources/what-is-a-cf1r) and [Title 24 requirements for ADUs](/resources/adu-title-24-requirements). You can also [find a HERS or ECC rater](/directory) for the field verification your project needs, or browse [raters in Climate Zone 15](/directory/zone/15).`,
   faqs: [
     {
       q: 'Does an addition to my home trigger the solar requirement?',

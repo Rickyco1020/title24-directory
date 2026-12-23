@@ -475,7 +475,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
         California Title 24 rater directory
       </h1>
       <p className="mt-2 max-w-[58ch] text-[0.95rem]">
-        Certified HERS and ECC raters, commissioning agents, and acceptance testers, filterable by
+        HERS and ECC raters, commissioning agents, and acceptance testers, filterable by
         place and service.
       </p>
 
