@@ -29,6 +29,12 @@ const LIST = [
   { slug: 'quality-insulation-installation-qii', excerpt: "QII is a multi-visit rater inspection of your insulation and air sealing before drywall. Learn when it is required, how the stages work, and the common fail points." },
   { slug: 'how-to-find-cf3r-registry', excerpt: "Your installation and verification certificates live in an ECC-Provider registry, not at the CEC. Here is how to get copies and fix missing paperwork at final inspection." },
   { slug: 'hvac-changeout-permit-california', excerpt: "Replacing an AC or furnace in California needs a permit, and the job usually needs duct testing and often refrigerant charge verification. Here is how it works and what skipping it costs." },
+  { slug: 'hvac-airflow-fan-efficacy-testing', excerpt: "The airflow and fan watt draw test on ducted cooling systems: what the rater measures, the 2025 pass limits for new and altered systems, and why systems fail." },
+  { slug: 'ventilation-range-hood-verification', excerpt: "What a rater checks on a home's ventilation system and kitchen range hood under the 2025 code, how the airflow is measured, and what installers often miss." },
+  { slug: 'mechanical-acceptance-testing', excerpt: "The Section 120.5 mechanical acceptance tests one by one, with the NA7 procedure for each, who is allowed to run them and who signs." },
+  { slug: 'lighting-controls-acceptance-testing', excerpt: "Daylighting, shut-off, demand response and outdoor lighting control tests: what the technician checks and when an alteration triggers them." },
+  { slug: 'title-24-commissioning-requirements', excerpt: "Which nonresidential buildings need commissioning under Section 120.8, the eight required items, and who may do the design review." },
+  { slug: 'air-balancing-title-24', excerpt: "What test and balance covers, where the 2025 Energy Code touches airflow, and how balancing differs from acceptance testing and commissioning." },
 ]
 
 const articles = LIST.map(({ slug, excerpt }) => {
