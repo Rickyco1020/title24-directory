@@ -38,7 +38,7 @@ A change-out that needs field verification produces three types of Title 24 docu
 
 ## Permit, testing and duct-work costs
 
-You'll pay the permit fee, which varies by jurisdiction, and the rater's fee for testing. The published rater prices we found for a typical change-out verification ranged from a few hundred dollars to around a thousand, depending on home size and how many tests are bundled. Our [HERS rater cost guide](/resources/hers-test-cost) has the details. Duct repair is the less obvious cost. If old ducts leak badly, sealing or replacing them can add to the job. Ask your contractor to inspect the ducts and include likely sealing work in the quote.
+You'll pay the permit fee, which varies by jurisdiction, and the rater's fee for testing. Raters set their own prices, and our [HERS rater cost guide](/resources/hers-test-cost) explains what moves them. Duct repair is the less obvious cost. If old ducts leak badly, sealing or replacing them can add to the job. Ask your contractor to inspect the ducts and include likely sealing work in the quote.
 
 ## What happens if you skip the permit
 

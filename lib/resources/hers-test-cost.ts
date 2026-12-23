@@ -4,11 +4,11 @@ const article: Article = {
   title: 'How Much Does a HERS Test Cost in California?',
   seoTitle: 'HERS Test Cost in California',
   description:
-    'What HERS and ECC verification typically costs in California for an HVAC changeout, an ADU or a new home, what drives the price, and how to avoid paying for a retest.',
+    'What decides the cost of HERS and ECC verification in California for an HVAC changeout, an ADU or a new home, and how to avoid paying for a retest.',
   tags: ['HERS', 'Cost'],
   content: `## The Short Answer
 
-There is no set price. HERS and ECC raters are private businesses, and what you pay depends on how many measures your project needs verified, how many systems are involved and where the job is. As a rough guide, the publicly posted California prices we found for a single-system HVAC changeout verification ranged from a few hundred dollars to around a thousand, depending on home size and how many tests are bundled, while projects with several measures, like many new homes and ADUs, cost more. Treat any number you see online, including these, as a starting point for getting quotes, not a promise.
+There is no set price. HERS and ECC raters are private businesses, and what you pay depends on how many measures your project needs verified, how many systems are involved and where the job is. A single-system HVAC changeout is usually the smallest job. New homes and many ADUs need more measures checked over more visits, so they usually cost more. We don't give a price range here because we have no reliable source for one. Two or three quotes on your actual scope will tell you more than an average would.
 
 ## What You Are Actually Paying For
 
@@ -28,7 +28,7 @@ Failed tests, waiting time and return visits are where HERS costs climb past the
 
 ## Getting Quotes
 
-Ask each rater for a quote based on your actual CF1R or permit scope, and ask whether it includes registry fees and what a retest costs. Use the directory to find certified raters who serve your city or county, and compare at least two or three.`,
+Ask each rater for a quote based on your actual CF1R or permit scope, and ask whether it includes registry fees and what a retest costs. Use the directory to find raters who serve your city or county.`,
   related: ['what-is-a-hers-rater', 'hvac-replacement-hers-rater', 'quality-insulation-installation-qii'],
 }
 
