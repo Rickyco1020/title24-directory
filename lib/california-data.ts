@@ -182,6 +182,7 @@ export const CA_CITIES = [
   { name: 'Tracy', county: 'San Joaquin' },
   { name: 'Lodi', county: 'San Joaquin' },
   { name: 'Manteca', county: 'San Joaquin' },
+  { name: 'Lathrop', county: 'San Joaquin' },
   { name: 'Vallejo', county: 'Solano' },
   { name: 'Fairfield', county: 'Solano' },
   { name: 'Vacaville', county: 'Solano' },

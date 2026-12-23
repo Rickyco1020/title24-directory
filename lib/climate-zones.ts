@@ -40,6 +40,10 @@
 // seven coastal towns would be an overclaim, so those county pages render the
 // plain base sheet and say nothing. Silence beats a wrong number on a
 // compliance directory. All 472 city pages now resolve.
+//
+// Lathrop joined the city list on 2026-12-22, after the join above was run, so
+// it has no CITY_ZONES entry. zonesForCity falls back to its county, and San
+// Joaquin County is all Zone 12, so the page still gets one exact zone.
 
 import { CITIES, countyName } from './california-data'
 
