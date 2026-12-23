@@ -46,7 +46,7 @@ During and just after installation, trade by trade. A common practical mistake i
 
 ### Who signs it
 
-The certified HERS or ECC rater who performed the field verification and diagnostic testing. Under the 2025 Energy Code, which applies to permit applications submitted on or after January 1, 2026, the HERS program becomes the ECC (Energy Code Compliance) program. The job is the same: independent field verification and diagnostic testing. CHEERS is the approved 2025 ECC provider and registry.
+The certified HERS or ECC rater who performed the field verification and diagnostic testing. Under the 2025 Energy Code, which applies to permit applications submitted on or after January 1, 2026, the HERS program becomes the ECC (Energy Code Compliance) program. The job is the same: independent field verification and diagnostic testing. The certificates are registered with an approved ECC provider, such as CHEERS.
 
 ### Why independence matters
 
@@ -82,7 +82,7 @@ CF2R is the installer’s declaration for the work performed. CF3R is the indepe
     },
     {
       q: 'What changed under the 2025 Energy Code?',
-      a: 'For permit applications submitted on or after January 1, 2026, the HERS rater role is renamed the ECC rater under the Energy Code Compliance program, with CHEERS as the approved provider and registry. The CF1R, CF2R and CF3R chain works the same way.',
+      a: 'For permit applications submitted on or after January 1, 2026, the HERS rater role is renamed the ECC rater under the Energy Code Compliance program. The CF1R, CF2R and CF3R chain works the same way.',
     },
     {
       q: 'Can final inspection happen before the CF3R is registered?',

@@ -31,7 +31,7 @@ Check your CF1R for the measures on your job, because that is what the building 
 
 ## The paperwork chain: CF1R, CF2R, CF3R
 
-1. **CF1R, certificate of compliance.** It identifies the equipment scope and the measures that require verification. For a changeout it is commonly the CF1R-ALT-02, registered with an ECC-Provider (CHEERS for the 2025 code). Where the building department does not require plans, it may let you register it after the permit is issued, but it must be registered before final.
+1. **CF1R, certificate of compliance.** It identifies the equipment scope and the measures that require verification. For a changeout it is commonly the CF1R-ALT-02, registered with an ECC-Provider (such as CHEERS for the 2025 code). Where the building department does not require plans, it may let you register it after the permit is issued, but it must be registered before final.
 2. **CF2R, certificate of installation.** Completed by the installing contractor after the work is done, recording what was installed and the installer's own test results.
 3. **CF3R, certificate of verification.** Signed by the rater after field testing, for the measures that require verification.
 

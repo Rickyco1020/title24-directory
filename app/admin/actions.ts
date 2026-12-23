@@ -70,18 +70,17 @@ export async function updateRaterStatus(id: string, status: 'approved' | 'featur
     await supabase.from('raters').update({ status }).eq('id', id)
   }
 
-  // Rejecting a listing that was never public changes no page.
-  if (!before || (status === 'rejected' && before.status === 'pending')) return
-
   // Get Listed tells submitters their page address while they wait. Anyone who
   // opens it early gets a 404, and that 404 is cached for a day like any other
   // render, so without this an approved page could stay missing.
-  revalidatePath(raterPath(before))
+  if (before) revalidatePath(raterPath(before))
   // The badge picker there lists live listings only.
   revalidatePath('/get-listed')
   // A city page is indexable only while a published rater names the city, so
   // this can flip it. The pages refresh daily and the sitemap hourly; refreshing
   // both together keeps the sitemap from listing a page that still says noindex.
+  // Rejecting a listing that was never public changes neither.
+  if (!before || (status === 'rejected' && before.status === 'pending')) return
   const named = new Set<string>((before.cities_served as string[] | null) ?? [])
   for (const city of CITIES) if (named.has(city.slug)) revalidatePath(`/directory/${city.slug}`)
   revalidatePath('/sitemap.xml')

@@ -13,7 +13,7 @@ Under the 2025 Energy Code, the role has a new name: **ECC rater**. The job is e
 
 ## The Job in Plain Terms
 
-HERS stands for Home Energy Rating System. A rater is certified by an approved provider to perform field verification and diagnostic testing for Title 24 compliance. For the 2025 code, CHEERS is the approved ECC provider and registry.
+HERS stands for Home Energy Rating System. A rater is certified by an approved provider to perform field verification and diagnostic testing for Title 24 compliance. CHEERS is one of the approved ECC providers for the 2025 code.
 
 Three features define the role:
 
@@ -61,7 +61,7 @@ A ductless mini-split has no ducts to leakage-test, though it may still need oth
 For permit applications submitted on or after January 1, 2026, the 2025 Energy Code replaces the HERS program with the ECC (Energy Code Compliance) program. In practice:
 
 - The rater’s field role, independent testing and CF3R sign-off, is essentially the same.
-- Raters are certified for a specific code cycle, so a HERS certification does not carry over automatically. CHEERS is the approved ECC provider and registry.
+- Raters are certified for a specific code cycle, so a rater certified under the 2022 code needs 2025 certification for a 2025-code project.
 - Projects applied for under earlier codes continue under those rules and that terminology.
 
 So on a 2025-code project, ask for an ECC rater and expect the paperwork to be registered through the ECC program. More detail is in [HERS vs ECC raters explained](/resources/hers-vs-ecc-rater).
@@ -74,7 +74,7 @@ If a test fails, the contractor fixes the problem and the rater retests. The pas
   faqs: [
     {
       q: 'Is an ECC rater different from a HERS rater?',
-      a: 'It is the same independent field verification role under a new program name. The 2025 Energy Code, for permit applications on or after January 1, 2026, renames HERS to ECC, with CHEERS as the approved provider and registry. Raters must be certified for the code cycle of your project.',
+      a: 'It is the same independent field verification role under a new program name. The 2025 Energy Code, for permit applications on or after January 1, 2026, renames HERS to ECC. Raters must be certified for the code cycle of your project.',
     },
     {
       q: 'Can my HVAC contractor perform the verification on their own install?',

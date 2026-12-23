@@ -36,7 +36,7 @@ Independence is essential. A rater cannot be an employee of, or have a financial
 
 ## The certificates around the rater
 
-- **CF1R, certificate of compliance.** Prepared for the permit and registered with an ECC-Provider (CHEERS for the 2025 code) when field verification is required. It states which measures are to be verified.
+- **CF1R, certificate of compliance.** Prepared for the permit and registered with an ECC-Provider (such as CHEERS for the 2025 code) when field verification is required. It states which measures are to be verified.
 - **CF2R, certificate of installation.** Completed by the installing contractors, recording what was installed.
 - **CF3R, certificate of verification.** Signed by the HERS / ECC rater after testing, for the measures that require verification.
 

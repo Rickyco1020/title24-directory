@@ -42,7 +42,7 @@ The people responsible for installation sign CF2Rs declaring that the work confo
 
 ### CF3R: Certificate of Verification, before final
 
-For measures that require field verification, a certified, independent rater tests or inspects the work and signs the CF3R. Under the 2025 code that is an **ECC rater** (the renamed HERS rater). CHEERS is the approved 2025 ECC provider and registry where the documents are registered. Without the passing CF3Rs your project needs, final inspection is not complete. See [CF2R vs CF3R: what’s the difference?](/resources/cf2r-vs-cf3r)
+For measures that require field verification, a certified, independent rater tests or inspects the work and signs the CF3R. Under the 2025 code that is an **ECC rater** (the renamed HERS rater). The documents are registered with an approved ECC provider, such as CHEERS. Without the passing CF3Rs your project needs, final inspection is not complete. See [CF2R vs CF3R: what’s the difference?](/resources/cf2r-vs-cf3r)
 
 ## What Changed Under the 2025 Energy Code
 

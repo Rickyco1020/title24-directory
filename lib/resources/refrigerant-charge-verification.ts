@@ -36,7 +36,7 @@ Heat pumps can only be charge-tested in cooling mode. Because charge is read acr
 
 - Factory-charged packaged units. An entirely new or complete replacement packaged system charged and verified by the manufacturer does not need field charge verification. The installer must certify on the CF2R that it was factory charged and not altered. Ducted packaged units still need the airflow check.
 - Mini-splits and systems that can't use the standard test. These follow the weigh-in route with rater verification. The 2025 manual notes that even DIY pre-charged mini-splits need RCV, because connecting the line set at the home alters the system, and that weigh-in is the right method.
-- Low airflow (alterations only). Altered systems that can't meet minimum airflow have an alternative path (RA3.3.3.1.5), but it comes with thermostat requirements and no group sampling. New construction has no such exception.
+- Low airflow (alterations only). Altered systems that can't meet minimum airflow have an alternative path (RA3.3.3.1.5), but it comes with thermostat requirements. New construction has a different alternative, based on return duct and filter sizing (Tables 150.0-B and 150.0-C).
 
 ## The fault indicator display option is gone
 
@@ -60,7 +60,7 @@ The installer adjusts the charge or fixes the fault and the rater re-tests. The 
 
 ## Find a rater for refrigerant charge verification
 
-Search certified raters by city, county or climate zone in the [Title 24 Directory](/directory). If you work in the Inland Empire, try [Riverside County](/directory/county/riverside).`,
+Raters are listed by county in the [directory](/directory). For the Inland Empire, start with [Riverside County](/directory/county/riverside).`,
   related: ['hvac-replacement-hers-rater', 'duct-leakage-testing', 'hvac-changeout-permit-california'],
   place: { kind: 'county', slug: 'riverside' },
 }

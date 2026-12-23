@@ -9,25 +9,26 @@ const article: Article = {
   tags: ['Forms', 'ECC'],
   content: `## How do you find your CF2R and CF3R documents?
 
-CF2R (installation) and CF3R (verification) certificates are stored in the data registry of the ECC-Provider (formerly HERS Provider) your rater used. Today that is almost always CHEERS, or for some HVAC alterations permitted under the 2022 code, Golden State Registry. The CEC does not offer a public registry or lookup service for compliance documents. To get your documents, ask the people who worked on the project: your contractor, builder, energy consultant or ECC-Rater. They can pull the registered PDFs from the registry. Your building department can also look up the project status in the registry by address or permit number.
+CF2R (installation) and CF3R (verification) certificates are stored in the data registry of the ECC-Provider (formerly HERS Provider) your rater used. That is CHEERS or, for some HVAC replacements, Golden State Registry. Your rater can tell you which one holds yours. The CEC does not offer a public registry or lookup service for compliance documents. To get your documents, ask the people who worked on the project: your contractor, builder, energy consultant or ECC-Rater. They can pull the registered PDFs from the registry. Your building department can also look up the project status in the registry by address or permit number.
 
 The CEC's ECC program page says: "To obtain copies of a project's documentation, one must coordinate with the builder, installing contractor, rater, or anyone who had a role in the compliance forms process." It also notes that "The CEC does not offer document registration and does not retain compliance documents for public access."
 
 ## Current registries
 
-As of October 2026, the CEC lists CHEERS as the approved ECC-Provider for the 2025 code, and Golden State Registry as a HERS Provider for a limited 2022-code scope. CHEERS (California Home Energy Efficiency Rating Services) was approved on November 12, 2025, as an ECC-Provider for the 2025 Energy Code. That covers new single-family and multifamily buildings, additions, alterations, and efficiency measures in dwelling units and mechanical systems in nonresidential buildings. Its registry is also approved for 2013, 2016, 2019 and 2022 code documents.
+As of December 2026, the CEC lists two approved ECC-Providers for the 2025 code:
 
-Golden State Registry (GSR) is approved to oversee raters for prescriptive 2022-code space conditioning alterations and replacements in existing single-family homes. The CEC lists its ECC-Provider application as under review.
+- **CHEERS** (California Home Energy Efficiency Rating Services), approved November 12, 2025. Its registry takes 2025-code documents for homes and multifamily dwelling units, and is also approved for 2013, 2016, 2019 and 2022 code documents.
+- **Golden State Registry (GSR)**, approved December 16, 2026. Its registry approval is limited to prescriptive space conditioning replacements and alterations in single-family buildings. It covers the same kind of work under the 2022 code.
 
-CalCERTS is no longer an option. It stopped operating as a HERS Provider on August 2, 2024, and its registry stayed open for document downloads only through September 1, 2024. CHEERS worked with rater companies, energy consultants and builders to move active projects from CalCERTS to the CHEERS registry. The CEC later warned that content on the calcerts.com domain is "at best, outdated and misleading." Don't rely on that site, and don't pay anyone claiming to sell CalCERTS records.
+CalCERTS is no longer an option. It stopped operating as a HERS Provider on August 2, 2024, and its registry stayed open for document downloads only through September 1, 2024. The CEC later warned that content on the calcerts.com domain is "at best, outdated and misleading." Don't rely on that site, and don't pay anyone claiming to sell CalCERTS records.
 
 If you're unsure which registry your project used, look at a document you already have. The registration number, provider name or watermark on a CF1R or CF2R tells you.
 
 ## Who can see what in the registry
 
-Registries are built for professionals. Energy consultants register the CF1R. Installers and builders complete CF2Rs. ECC-Raters complete CF3Rs. Building departments review the project. CHEERS tells building departments to search by project address, homeowner name or permit number and check the project status.
+Registries are built for professionals. Energy consultants register the CF1R. Installers and builders complete CF2Rs. ECC-Raters complete CF3Rs. Building departments review the project.
 
-CHEERS offers homeowner accounts, which homeowners can use to sign compliance documents. It also says homeowners should receive a consumer information form, a project owner report and a project status report. Title 24 requires completed documentation to be left in the home for the owner. An ECC-Provider must also send certificates of verification to the homeowner if the owner's contact information is in the registry. If you never got yours, the contact information on file may have been missing or wrong.
+Title 24 requires completed documentation to be left in the home for the owner. An ECC-Provider must also send certificates of verification to the homeowner if the owner's contact information is in the registry. If you never got yours, the contact information on file may have been missing or wrong.
 
 For more on what each form is, see [CF2R vs CF3R](/resources/cf2r-vs-cf3r) and [what is a CF1R](/resources/what-is-a-cf1r).
 
@@ -36,7 +37,7 @@ For more on what each form is, see [CF2R vs CF3R](/resources/cf2r-vs-cf3r) and [
 - Start with your HVAC contractor or builder. They registered the CF2R and can download the full package.
 - Ask the ECC-Rater whose name is on the CF3R. Raters can pull their own verification records.
 - Ask your building department. It may have the documents in the permit file, or can confirm whether the project shows as complete.
-- Contact the registry directly if the people above are out of business. CHEERS lists help@cheers.org and (800) 424-3377 for support. Have the address, permit number and approximate dates ready.
+- Contact the registry through its website if the people above are out of business. Have the address, permit number and approximate dates ready.
 
 For older projects, remember that 2022-cycle and earlier documents say "HERS", while 2025-cycle documents say "ECC".
 

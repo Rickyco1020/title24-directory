@@ -20,7 +20,7 @@ That classification drives almost everything else: which requirements apply, whe
 
 Under the solar PV requirement in Section 150.1(c)14, newly constructed detached ADUs generally must include a solar PV system sized by the code formula. Attached ADUs, garage conversions and conversions of existing space generally do not trigger the new-construction PV requirement because they are additions or alterations, not new buildings.
 
-There are exceptions even for detached ADUs. The most common are limited solar access (less than 80 contiguous square feet of usable roof), and a calculated minimum system size below 1.8 kWdc, which small ADUs in mild climate zones sometimes hit. Your CF1R will show whether PV is required and at what size.
+There are exceptions even for detached ADUs. No PV is required when the calculated system size is below 1.8 kWdc, which small ADUs in some climate zones hit. In practice, a roof with less than about 80 contiguous square feet of usable area also ends up without an array. Your CF1R will show whether PV is required and at what size.
 
 ## Which HERS Tests Should You Expect?
 

@@ -12,7 +12,7 @@ There is no set price. HERS and ECC raters are private businesses, and what you 
 
 ## What You Are Actually Paying For
 
-A HERS or ECC quote mostly follows the work on your CF1R or permit: which measures need verifying, how many systems, and how many trips. Some raters also price certain tests, like duct leakage, in square-footage brackets. Each verified measure takes equipment, time on site and data entry in a CEC-approved registry. The common ones are duct leakage testing, refrigerant charge verification, airflow and fan efficacy measurements, blower door testing, and Quality Insulation Installation (QII) inspections. A changeout with one system and one duct test is a short visit. A new home with QII, a blower door test, two HVAC systems and a heat pump water heater can mean multiple trips.
+A HERS or ECC quote mostly follows the work on your CF1R or permit: which measures need verifying, how many systems, and how many trips. Some raters also price certain tests, like duct leakage, in square-footage brackets. Each verified measure takes equipment, time on site and data entry in a CEC-approved registry. The common ones are duct leakage testing, refrigerant charge verification, airflow and fan efficacy measurements, blower door testing, and Quality Insulation Installation (QII) inspections. A changeout with one system and one duct test is a short visit. A new home with QII, a blower door test and two HVAC systems can mean multiple trips.
 
 ## What Drives the Price Up
 

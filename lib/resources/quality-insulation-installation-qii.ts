@@ -4,7 +4,7 @@ const article: Article = {
   title: 'Quality Insulation Installation (QII): What It Is and How to Pass the Inspection',
   seoTitle: 'QII Inspection: Quality Insulation Installation',
   description:
-    'What Title 24 QII is, when it is required for new homes, ADUs and additions, the pre-drywall inspection stages, and the most common reasons it fails.',
+    'What Title 24 QII is, when it is required for new homes, ADUs and additions, the pre-drywall inspection stages, and what to check before the rater arrives.',
   tags: ['Insulation', 'HERS'],
   content: `## What is QII?
 

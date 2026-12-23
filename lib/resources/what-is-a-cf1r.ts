@@ -28,7 +28,7 @@ Builders often underestimate the third answer. The verification list sets the CF
 
 Often a Title 24 energy consultant. The code calls the person who prepares it the documentation author, and a responsible person who can take responsibility for the building design signs it as well. A consultant works from the plan set: floor plans and dimensions, elevations, a window and door schedule with sizes and orientations, wall, roof and floor assemblies with insulation, HVAC equipment and efficiencies, water heating, and the project address. The address sets the climate zone. California has 16, and requirements differ by zone.
 
-Performance models are built in CEC-approved software such as CBECC or EnergyPro. When the project requires field verification, the CF1R is registered with an ECC provider. Under the 2025 code, CHEERS is the approved ECC provider and registry.
+Performance models are built in CEC-approved software such as CBECC or EnergyPro. When the project requires field verification, the CF1R is registered with an ECC provider, such as CHEERS for the 2025 code.
 
 Complete plans make this go faster. A missing window schedule or an undecided piece of equipment holds up the report.
 
