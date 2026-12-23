@@ -22,9 +22,11 @@ function outboundEvent(href: string): string | null {
   if (href.startsWith('mailto:')) return 'rater_email_click'
   if (/^https?:\/\//i.test(href)) {
     try {
-      return new URL(href).hostname === window.location.hostname
-        ? null
-        : 'rater_website_click'
+      const { hostname } = new URL(href)
+      if (hostname === window.location.hostname) return null
+      // Our own report service, not a rater, so it is not a rater click.
+      if (/^(www\.)?t24studio\.com$/.test(hostname)) return 't24studio_click'
+      return 'rater_website_click'
     } catch {
       return null
     }
@@ -40,6 +42,10 @@ export default function ConversionTracking() {
 
       const anchor = target.closest('a[href]')
       if (!anchor) return
+
+      // A guide's citations are external links too, but nobody leaving for a
+      // CEC page is leaving for a rater.
+      if (anchor.closest('[data-module="sources"]')) return
 
       const name = outboundEvent(anchor.getAttribute('href') ?? '')
       if (!name) return

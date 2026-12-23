@@ -66,8 +66,8 @@ export default function ResourcesPage() {
         ))}
       </ul>
 
-      {/* The one outbound link on the site, and it belongs here rather than in
-          the sitewide footer: readers who finish "What is a CF1R" ask where the
+      {/* The index's one link to T24 Studio (see also components/ReportFirst).
+          It belongs here rather than in the sitewide footer: readers who finish "What is a CF1R" ask where the
           report itself comes from, and that is a different job from the
           verification this directory indexes. `noopener` without `noreferrer`
           so the referrer survives and the traffic is attributable. */}
