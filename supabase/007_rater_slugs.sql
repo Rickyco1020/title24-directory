@@ -12,7 +12,7 @@
 --    that were public on Dec 22, 2026. Each was looked up that day on the
 --    firm's own website, its CSLB licence, or a business listing that carries
 --    its phone number, and every city that differs from the listing's first
---    stored city was checked a second time. 103 are filled in. 10 could not be
+--    stored city was checked a second time. 101 are filled in. 12 could not be
 --    tied to a city and are NULL, which gives a name-only slug. A firm with
 --    several offices gets the office its listed phone number belongs to,
 --    otherwise its California headquarters.
@@ -201,7 +201,7 @@ INSERT INTO rater_home_city (id, city) VALUES
   ('c7083224-b767-480e-bf09-affdd9c63909', 'Irvine'),              -- ECO HERS LLC
   ('1677b079-e737-4bfc-8299-15ec65ac7eb4', 'Tustin'),              -- Electrical Lighting Professionals, LLC
   ('473025f6-894a-40cc-99a0-d89b536601a4', 'Irvine'),              -- Emcor Services Mesa Energy Systems
-  ('702c41b4-4867-447c-9d6d-ec6f6d79ca05', 'Lakewood'),            -- Energy Compliance Services
+  ('702c41b4-4867-447c-9d6d-ec6f6d79ca05', NULL),                  -- Energy Compliance Services
   ('344cd84c-691f-4286-812b-843a53477dde', 'San Pedro'),           -- Energy Consult LLC
   ('f4dca1e4-d248-48c3-8837-95c7cce0d68b', NULL),                  -- Energy Index Group, Inc.
   ('2783197e-6905-4dba-a865-edc9c7ced625', 'San Dimas'),           -- Equal Air Balance Co.
@@ -212,7 +212,7 @@ INSERT INTO rater_home_city (id, city) VALUES
   ('8899fa54-adf1-428b-b70b-756d342262b7', NULL),                  -- greentech
   ('69641260-0a8f-41af-9584-13553c6f0a9c', 'San Diego'),           -- Grizzly HERS Testing
   ('d88ff356-5457-40e4-8f78-cb0b8d550cf2', 'Temecula'),            -- HERS RATERS SOCAL
-  ('360d420d-6b60-425c-b224-eb7807004459', 'San Carlos'),          -- HERS Test Raters
+  ('360d420d-6b60-425c-b224-eb7807004459', NULL),                  -- HERS Test Raters
   ('e345ceb5-97b2-4f77-a704-0dea4f03f762', 'Castro Valley'),       -- HIS & HERS - Title 24 Raters
   ('73807379-8e0c-4ec4-92b6-ba67dc25e42b', NULL),                  -- Home Energy Rating Service
   ('72590e50-bf29-436c-84c1-bde42f735644', 'Santa Rosa'),          -- Indoor Environmental Services
