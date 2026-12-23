@@ -5,6 +5,7 @@ import { updateRaterStatus, adminLogout, isAuthenticated } from './actions'
 import { safeExternalUrl } from '@/lib/security'
 import type { Metadata } from 'next'
 import { cityName, countyName } from '@/lib/california-data'
+import { certifiedWithoutNumber } from '@/lib/certified'
 
 export const metadata: Metadata = { title: 'Admin' }
 export const dynamic = 'force-dynamic'
@@ -285,6 +286,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     )}
                     {rater.description && (
                       <p className="text-sm text-gray-600 mt-2 italic">&ldquo;{rater.description}&rdquo;</p>
+                    )}
+                    {certifiedWithoutNumber(rater) && (
+                      <p className="text-sm text-amber-700 mt-2">
+                        ⚠ Says &ldquo;certified&rdquo; but shows no certification number. Edit the description or
+                        add the number.
+                      </p>
                     )}
                     <p className="text-xs text-gray-400 mt-2">Submitted: {new Date(rater.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
                     <EditedNote at={rater.admin_edited_at} />

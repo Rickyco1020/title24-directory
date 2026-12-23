@@ -3,7 +3,8 @@ import { createServiceClient } from '@/lib/supabase'
 import { z } from 'zod'
 import { Resend } from 'resend'
 import { escapeHtml, isHttpUrl } from '@/lib/security'
-import { displayServices } from '@/lib/categories'
+import { CATEGORY_LABELS, displayServices, isAirBalancingOnly } from '@/lib/categories'
+import { certifiedWithoutNumber } from '@/lib/certified'
 import { clientIp, headerSafe, honeypotTripped, rateLimit, rateLimitExceeded } from '@/lib/rate-limit'
 import { ADMIN_EMAIL, absoluteUrl } from '@/lib/site'
 import { parseCitiesServed } from '@/lib/cities-served'
@@ -154,7 +155,7 @@ export async function submitListing(prevState: FormState, formData: FormData): P
       website: escapeHtml(d.website),
       license_number: escapeHtml(d.license_number),
       description: escapeHtml(d.description),
-      services: escapeHtml(d.services.join(', ')),
+      services: escapeHtml(d.services.map(s => CATEGORY_LABELS[s] ?? s).join(', ')),
       counties: escapeHtml(d.counties_served.join(', ')),
     }
 
@@ -214,10 +215,11 @@ export async function submitListing(prevState: FormState, formData: FormData): P
         <tr><td style="padding: 8px 0; color: #6b7280;">Email</td><td style="padding: 8px 0; color: #1d4ed8;">${e.email}</td></tr>
         <tr><td style="padding: 8px 0; color: #6b7280;">Phone</td><td style="padding: 8px 0; color: #111827;">${e.phone || '—'}</td></tr>
         <tr><td style="padding: 8px 0; color: #6b7280;">Website</td><td style="padding: 8px 0; color: #1d4ed8;">${e.website || '—'}</td></tr>
-        <tr><td style="padding: 8px 0; color: #6b7280;">Services</td><td style="padding: 8px 0; color: #111827;">${e.services}</td></tr>
+        <tr><td style="padding: 8px 0; color: #6b7280;">Services</td><td style="padding: 8px 0; color: #111827;">${e.services}${isAirBalancingOnly(d.services) ? ' (air balancing only)' : ''}</td></tr>
         <tr><td style="padding: 8px 0; color: #6b7280;">Counties</td><td style="padding: 8px 0; color: #111827;">${e.counties}</td></tr>
         <tr><td style="padding: 8px 0; color: #6b7280;">License</td><td style="padding: 8px 0; color: #111827;">${e.license_number || '—'}</td></tr>
         ${e.description ? `<tr><td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Description</td><td style="padding: 8px 0; color: #111827;">${e.description}</td></tr>` : ''}
+        ${certifiedWithoutNumber(d) ? `<tr><td style="padding: 8px 0; color: #b45309; vertical-align: top;">Check</td><td style="padding: 8px 0; color: #b45309;">The description says &ldquo;certified&rdquo; but no certification number was entered. Take the word out, or get the number, before approving.</td></tr>` : ''}
       </table>
       <div style="margin-top: 24px;">
         <a href="${absoluteUrl('/admin')}" style="display: inline-block; background: #1d4ed8; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">Review in Admin Panel →</a>
