@@ -1,10 +1,10 @@
 // The sentences on a city page that differ from city to city.
 //
-// Everything here is built from four things we hold: the climate zones, the
-// county, how many raters name the city in their service area, and what those
-// raters offer. The one code rule, in chargeCheck, follows from the zones.
-// Nothing about permit offices, fees or typical costs, because we have no source
-// for any of it.
+// Everything here is built from things we hold: the climate zones, the county,
+// which raters name the city in their service area, what those raters offer, and
+// which other cities they name. The one code rule, in chargeCheck, follows from
+// the zones. Nothing about permit offices, fees or typical costs, because we have
+// no source for any of it.
 //
 // The only count that may describe a city is the city-specific one. County-wide
 // coverage is real, but it is the same number for every city in the county.
@@ -126,41 +126,127 @@ function servicesSentence({ count, services }: CityRaters): string | null {
   return `They offer ${listOf(ranked.map(s => `${s.full} (${s.n} of ${count})`))}.`
 }
 
+/** One rater naming the city, as the intro needs it. */
+export type NamedRater = {
+  name: string
+  /** How many cities the listing names in all, this one included. */
+  cities: number
+}
+
+// Past this many the names are the cards underneath, not a sentence.
+const NAMED_LIMIT = 4
+
+/** Ends a sentence without doubling the full stop after "Inc." */
+const stop = (sentence: string) => (sentence.endsWith('.') ? sentence : `${sentence}.`)
+
+/**
+ * How tied to this city its raters are, from how many cities each one names.
+ * It is the same number that puts them in order on the page (lib/city-order.ts).
+ */
+function focusSentence(name: string, named: readonly NamedRater[]): string | null {
+  if (!named.length) return null
+  if (named.length === 1) {
+    const { cities } = named[0]
+    return cities <= 1 ? `${name} is the only city it names.` : `${name} is one of ${cities} cities it names.`
+  }
+  const alone = named.filter(r => r.cities <= 1).length
+  if (named.length > NAMED_LIMIT) {
+    if (alone === 0) return null
+    if (alone === named.length) return 'None of them names another city.'
+    return `${alone} of them ${alone === 1 ? 'names' : 'name'} no other city.`
+  }
+  if (alone === named.length) return `${named.length === 2 ? 'Neither' : 'None of them'} names another city.`
+  if (named.every(r => r.cities === named[0].cities)) return `Each names ${named[0].cities} cities in all.`
+  return stop(
+    listOf(named.map(r => `${r.name} names ${r.cities <= 1 ? `only ${name}` : `${r.cities} cities`}`)),
+  )
+}
+
 export type CityIntro = {
-  /** How many raters name this city. */
+  /** How many raters name this city and, for a handful, who they are. */
   count: string
   /** What they offer. Null when there are none, or nothing is recorded. */
   services: string | null
+  /** How many cities each of them names. Null when the raters were not passed in. */
+  focus: string | null
   /** 'X is in Y County', unpunctuated: the page appends the linked zones. */
   location: string
   /** Where to look instead. Only when nobody names the city but the county is covered. */
   pointer: string | null
 }
 
-/** The two or three sentences under the heading. */
+/** The sentences under the heading. */
 export function cityIntro({
   name,
   county,
   raters,
   countyWide,
+  named,
 }: {
   name: string
   county: string
   raters: CityRaters
   countyWide: boolean
+  /**
+   * The raters naming the city, in the order the page draws them. Leave it out
+   * unless it is all of them: a sentence about some would read as about all.
+   */
+  named?: readonly NamedRater[]
 }): CityIntro {
   const { count } = raters
+  const everyone = named && named.length === count && count > 0 ? named : null
+  const who = everyone && count <= NAMED_LIMIT ? `: ${listOf(everyone.map(r => r.name))}` : ''
   return {
     count:
       count === 0
         ? `No rater in this directory names ${name} in its service area yet.`
         : count === 1
-          ? `1 rater in this directory names ${name} in its service area.`
-          : `${count} raters in this directory name ${name} in their service area.`,
+          ? stop(`1 rater in this directory names ${name} in its service area${who}`)
+          : stop(`${count} raters in this directory name ${name} in their service area${who}`),
     services: count === 0 ? null : servicesSentence(raters),
+    focus: everyone ? focusSentence(name, everyone) : null,
     // 'Los Angeles is in Los Angeles County' says nothing twice.
     location: `${name === county ? 'The city' : name} is in ${county} County`,
     pointer: count === 0 && countyWide ? 'Raters who cover the whole county are listed below.' : null,
+  }
+}
+
+// A rater naming forty cities shares most of them with every city it names.
+const SHARED_LIMIT = 6
+
+export type SharedCities = {
+  /** 'It also names', 'Both also name', 'All 3 also name' */
+  lead: string
+  /** The cities to print, and link. */
+  cities: readonly { slug: string; name: string }[]
+  /** How many more there are than are printed. */
+  more: number
+  /** ' in X County.' */
+  tail: string
+}
+
+/**
+ * The other cities in the county that all of this city's raters also name.
+ * Null when there are none. The page draws it as one sentence, with the cities
+ * linked.
+ */
+export function sharedCities({
+  county,
+  count,
+  shared,
+}: {
+  county: string
+  /** How many raters name this city. */
+  count: number
+  /** Every city they all also name, in the same county. See citiesSharingRaters. */
+  shared: readonly { slug: string; name: string }[]
+}): SharedCities | null {
+  if (count === 0 || !shared.length) return null
+  return {
+    lead: count === 1 ? 'It also names' : count === 2 ? 'Both also name' : `All ${count} also name`,
+    cities: shared.slice(0, SHARED_LIMIT),
+    more: Math.max(shared.length - SHARED_LIMIT, 0),
+    tail: ` in ${county} County.`,
   }
 }
 

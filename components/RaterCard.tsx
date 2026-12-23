@@ -18,15 +18,37 @@ import { countyName, cityName } from '@/lib/california-data'
  * use it for county-wide raters, whose full cards repeated on every city page
  * in the county. The profile page still carries everything it leaves out,
  * including the claim link.
+ *
+ * `place` is the city page the card is on, as slugs. The Serves cell prints only
+ * the first four places a rater covers, so on a city page that city and its
+ * county go first when the rater lists them: the reader sees their own city in
+ * the list and not the four counties that happen to sort ahead of it.
  */
-export default function RaterCard({ rater, compact = false }: { rater: Rater; compact?: boolean }) {
+export default function RaterCard({
+  rater,
+  compact = false,
+  place,
+}: {
+  rater: Rater
+  compact?: boolean
+  place?: { city: string; county: string }
+}) {
   const services = displayServices(rater.services)
   const website = safeExternalUrl(rater.website)
   const featured = rater.status === 'featured'
 
+  const counties = rater.counties_served ?? []
+  const cities = rater.cities_served ?? []
+  const here = place
+    ? [
+        ...(cities.includes(place.city) ? [cityName(place.city)] : []),
+        ...(counties.includes(place.county) ? [`${countyName(place.county)} County`] : []),
+      ]
+    : []
   const coverage = [
-    ...(rater.counties_served ?? []).map(c => `${countyName(c)} County`),
-    ...(rater.cities_served ?? []).map(cityName),
+    ...here,
+    ...counties.filter(c => c !== place?.county).map(c => `${countyName(c)} County`),
+    ...cities.filter(c => c !== place?.city).map(cityName),
   ]
   const shownCoverage = coverage.slice(0, 4).join(', ')
   const extraCoverage = coverage.length > 4 ? ` +${coverage.length - 4} more` : ''

@@ -1,5 +1,6 @@
+import { Fragment, type ReactNode } from 'react'
 import { notFound } from 'next/navigation'
-import { supabase } from '@/lib/supabase'
+import { supabase, type Rater } from '@/lib/supabase'
 import { CITIES } from '@/lib/california-data'
 import { cityZonesAreExact, zonesForCity, zoneCallout } from '@/lib/climate-zones'
 import { absoluteUrl } from '@/lib/site'
@@ -10,7 +11,8 @@ import {
   placeListingCounts,
   tallyCitySpecific,
 } from '@/lib/rater-counts'
-import { chargeCheck, cityDescription, cityIntro, cityTitle } from '@/lib/city-copy'
+import { chargeCheck, cityDescription, cityIntro, cityTitle, sharedCities } from '@/lib/city-copy'
+import { citiesNamed, citiesSharingRaters, orderCityRaters, orderCountyWide } from '@/lib/city-order'
 import { itemListJsonLd } from '@/lib/schema'
 import RaterCard from '@/components/RaterCard'
 import Breadcrumb from '@/components/Breadcrumb'
@@ -20,6 +22,9 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 const TEXT_LINK = 'text-accent underline decoration-accent-rule underline-offset-2 hover:decoration-accent'
+// The hero's own link style, as ZoneLinks draws the zone numbers.
+const HERO_LINK =
+  'font-medium text-ink underline decoration-rule underline-offset-4 transition-colors hover:text-accent hover:decoration-accent'
 
 export async function generateStaticParams() {
   return CITIES.map(city => ({ city: city.slug }))
@@ -107,9 +112,17 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     base().contains('counties_served', [city.county_slug]),
   ])
 
-  const listsCity = cityRes.data ?? []
+  // The database returns both groups by listing id, which is the same order on
+  // every city page in the county and says nothing about the city. Each group is
+  // re-ordered for this city from what the listings say about themselves; the
+  // rules are in lib/city-order.ts. Only the rows fetched are re-ordered, so a
+  // group past the cap is still cut by id, as it was.
+  const listsCity = orderCityRaters((cityRes.data ?? []) as Rater[], city.slug)
   const cityIds = new Set(listsCity.map(r => r.id))
-  const countyOnly = (countyRes.data ?? []).filter(r => !cityIds.has(r.id))
+  const countyOnly = orderCountyWide(
+    ((countyRes.data ?? []) as Rater[]).filter(r => !cityIds.has(r.id)),
+    city.slug,
+  )
 
   // Totals for the second tier and the "there are more" lines.
   //
@@ -153,12 +166,32 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     tallied?.count === listsCityTotal
       ? tallied
       : { ...tallyCitySpecific(listsCity), count: listsCityTotal }
+  // The sentences that name the raters need all of them. Past the cap the page
+  // holds only the first fifty, so it says nothing about who they are.
   const intro = cityIntro({
     name: city.name,
     county: city.county,
     raters: cityRaters,
     countyWide: countyOnlyTotal > 0,
+    named: listsCityCapped
+      ? undefined
+      : listsCity.map(r => ({ name: r.business_name, cities: citiesNamed(r) })),
   })
+  const shared = sharedCities({
+    county: city.county,
+    count: listsCityTotal,
+    shared: listsCityCapped ? [] : citiesSharingRaters(listsCity, city.slug),
+  })
+  const sharedParts: ReactNode[] = shared
+    ? [
+        ...shared.cities.map(c => (
+          <Link key={c.slug} href={`/directory/${c.slug}`} className={HERO_LINK}>
+            {c.name}
+          </Link>
+        )),
+        ...(shared.more > 0 ? [`${shared.more} more`] : []),
+      ]
+    : []
 
   const charge = chargeCheck({
     name: city.name,
@@ -166,6 +199,18 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     zones,
     zonesAreCountys: !zonesAreExact,
   })
+
+  const locationLine = (
+    <>
+      {intro.location}
+      {zones.length > 0 && (
+        <>
+          {zonesAreExact ? ', in' : ', which spans'} CEC <ZoneLinks zones={zones} />
+        </>
+      )}
+      .{intro.pointer && ` ${intro.pointer}`}
+    </>
+  )
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -199,15 +244,29 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           Title 24 raters in <span className="marked">{city.name}</span>.
         </h1>
         <p className="mt-4 max-w-[50ch] text-[0.98rem] leading-relaxed">
-          {intro.count} {intro.services && `${intro.services} `}
-          {intro.location}
-          {zones.length > 0 && (
-            <>
-              {zonesAreExact ? ', in' : ', which spans'} CEC <ZoneLinks zones={zones} />
-            </>
-          )}
-          .{intro.pointer && ` ${intro.pointer}`}
+          {intro.count}
+          {intro.services && ` ${intro.services}`}
+          {intro.focus && ` ${intro.focus}`}
+          {/* With no rater of its own the page has one thing to say, so it stays one paragraph. */}
+          {listsCityTotal === 0 && <> {locationLine}</>}
         </p>
+        {listsCityTotal > 0 && (
+          <p className="mt-3 max-w-[50ch] text-[0.98rem] leading-relaxed">
+            {shared && (
+              <>
+                {shared.lead}{' '}
+                {sharedParts.map((part, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && (i === sharedParts.length - 1 ? ' and ' : ', ')}
+                    {part}
+                  </Fragment>
+                ))}
+                {shared.tail}{' '}
+              </>
+            )}
+            {locationLine}
+          </p>
+        )}
 
         <dl className="title-block mt-7">
           <div>
@@ -241,8 +300,18 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                       Showing the first {listsCity.length} of {listsCityTotal}.
                     </p>
                   )}
+                  {/* The order is the city's own (lib/city-order.ts), so the page says what it is. */}
+                  {listsCity.length > 1 && (
+                    <p className="mt-1.5 max-w-[70ch] text-sm text-muted">
+                      {listsCity.some(r => r.status === 'featured')
+                        ? `Featured listings come first, then listings that mention ${city.name} in their own name or description, then those naming the fewest cities.`
+                        : `Listings that mention ${city.name} in their own name or description come first, then those naming the fewest cities.`}
+                    </p>
+                  )}
                   <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
-                    {listsCity.map(r => <RaterCard key={r.id} rater={r} />)}
+                    {listsCity.map(r => (
+                      <RaterCard key={r.id} rater={r} place={{ city: city.slug, county: city.county_slug }} />
+                    ))}
                   </div>
                 </>
               ) : (
@@ -278,6 +347,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                   <span className="text-sm text-muted">
                     {countyOnlyTotal} county-wide rater{countyOnlyTotal !== 1 ? 's' : ''}
                     {countyOnlyCapped && `, showing ${shownCountyOnly.length}`}
+                    {shownCountyOnly.length > 1 && ', fewest counties first'}
                   </span>
                 </summary>
                 {shownCountyOnly.length > 0 && (
