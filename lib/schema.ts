@@ -16,6 +16,20 @@ export function faqPageJsonLd(faqs: readonly Faq[]) {
   }
 }
 
+/** The visible breadcrumb trail. Google fills in the URL of a last item left without one. */
+export function breadcrumbJsonLd(items: readonly { label: string; href?: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map(({ label, href }, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: label,
+      item: href ? absoluteUrl(href) : undefined,
+    })),
+  }
+}
+
 /**
  * The rater cards on a page, in the order they are drawn. Pass the array the
  * grid maps over, not the query behind it: a capped or paginated page describes

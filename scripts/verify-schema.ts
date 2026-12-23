@@ -519,7 +519,8 @@ async function main() {
   for (const page of articles.values()) {
     const faq = checkFaq(page)
     if (faq) articleFaqs++
-    checkNodes(page, faq ? ['Article', 'FAQPage'] : ['Article'])
+    checkNodes(page, ['Article', 'BreadcrumbList', ...(faq ? ['FAQPage'] : [])])
+    checkBreadcrumb(page)
   }
 
   // 6. Rater pages.
@@ -539,7 +540,8 @@ async function main() {
     if (!page) continue // already reported by load()
     const faq = checkFaq(page)
     if (faq) raterFaqs++
-    checkNodes(page, faq ? ['FAQPage', 'LocalBusiness'] : ['LocalBusiness'])
+    checkNodes(page, ['BreadcrumbList', 'LocalBusiness', ...(faq ? ['FAQPage'] : [])])
+    checkBreadcrumb(page)
     checkHeadings(page)
 
     const card = roster.get(path)

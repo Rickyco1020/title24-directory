@@ -9,7 +9,7 @@ import { CZ_NUMBERS } from '@/lib/zone-map'
 import { usualServices } from '@/lib/rater-services'
 import { parseFaqs } from '@/lib/faqs'
 import { escapeForJsonLd, safeExternalUrl } from '@/lib/security'
-import { formatPhone, telHref, truncateForMeta } from '@/lib/format'
+import { formatPhone, schemaPhone, telHref, truncateForMeta } from '@/lib/format'
 import Breadcrumb from '@/components/Breadcrumb'
 import BadgeSection from '@/components/BadgeSection'
 import FaqSection from '@/components/FaqSection'
@@ -17,6 +17,7 @@ import { ReportFirstLine } from '@/components/ReportFirst'
 import type { Metadata } from 'next'
 import { absoluteUrl } from '@/lib/site'
 import { isUuid, raterPath } from '@/lib/rater-path'
+import { breadcrumbJsonLd } from '@/lib/schema'
 
 // The slugs that have a page. Get Listed keeps city names it does not recognise,
 // so a stored value is not proof that /directory/<value> exists.
@@ -90,25 +91,39 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
   }
 }
 
+/**
+ * Many blurbs share one stock sentence that differs only past the point where
+ * Google cuts it off, so 55 profiles went out with three descriptions between
+ * them. Unless the blurb already names the business, lead with who they are and
+ * where they work.
+ */
+function metaDescription(rater: Rater): string | undefined {
+  const blurb = rater.description?.trim()
+  const shortName = rater.business_name.split(/,|\s+(?:inc|llc)\b/i)[0].trim()
+  if (blurb && blurb.slice(0, 100).toLowerCase().includes(shortName.toLowerCase())) return truncateForMeta(blurb)
+
+  const counties = [...new Set(rater.counties_served ?? [])]
+  const area =
+    counties.length === 0 ? 'California'
+    : counties.length === 1 ? `${formatCountyName(counties[0])} County`
+    : counties.length === 2 ? `${counties.map(formatCountyName).join(' and ')} counties`
+    : `${counties.length} California counties`
+  return truncateForMeta(
+    `${rater.business_name} serves ${area}. ${blurb || 'View services, coverage area, and contact details.'}`,
+  )
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const rater = await getRater(slug)
   if (!rater) return {}
-  // `||`, not `??`: an empty array joins to '' and left "serving ." in the snippet.
-  const counties = rater.counties_served?.slice(0, 2).map(formatCountyName).join(', ') || 'California'
   const url = absoluteUrl(raterPath(rater))
   return {
     // `absolute` opts out of the layout's '%s | Title 24 Directory' template:
     // with it, a long business name pushed these past 90 characters and Google
     // truncated the part that identifies the company.
     title: { absolute: `${rater.business_name} | Title 24 Rater` },
-    // The blurb is the rater's own free text, capped at 500 characters on the
-    // way in — passed through raw it overflowed Google's snippet on 107 of 108
-    // profiles. Truncated on a word boundary; the generated sentence still
-    // covers listings with no blurb at all.
-    description:
-      truncateForMeta(rater.description) ??
-      `${rater.business_name} serves ${counties}. View services, coverage area, and contact details.`,
+    description: metaDescription(rater),
     alternates: { canonical: url },
     // Title, description and the generated image are filled in by Next.
     openGraph: { url },
@@ -180,22 +195,25 @@ export default async function RaterProfilePage({ params }: { params: Promise<{ s
     '@type': 'LocalBusiness',
     name: rater.business_name,
     description,
-    telephone: rater.phone ?? undefined,
+    telephone: rater.phone ? schemaPhone(rater.phone) : undefined,
     // The business's own site or nothing: our listing is not the business's URL.
     url: website ?? undefined,
     sameAs: website ? [website] : undefined,
     areaServed: counties.map(c => ({ '@type': 'AdministrativeArea', name: formatCountyName(c) })),
   }
 
+  const breadcrumb = [
+    { label: 'Home', href: '/' },
+    { label: 'Directory', href: '/directory' },
+    { label: rater.business_name },
+  ]
+
   return (
     <div className="mx-auto max-w-5xl px-4 pb-20 pt-10 sm:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(breadcrumbJsonLd(breadcrumb)) }} />
 
-      <Breadcrumb items={[
-        { label: 'Home', href: '/' },
-        { label: 'Directory', href: '/directory' },
-        { label: rater.business_name },
-      ]} />
+      <Breadcrumb items={breadcrumb} />
 
       {/* ── Sheet head ── */}
       <header className="border-t border-ink pt-6">

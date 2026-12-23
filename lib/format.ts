@@ -31,6 +31,11 @@ export function telHref(phone: string): string {
   return digits.length === 10 ? `tel:+1${digits}` : `tel:${phone.replace(/[^\d+]/g, '')}`
 }
 
+/** The number for structured data: Google asks for the country and area code. */
+export function schemaPhone(phone: string): string {
+  return telHref(phone).slice('tel:'.length)
+}
+
 /**
  * A string safe to hand to Google as a meta description.
  *

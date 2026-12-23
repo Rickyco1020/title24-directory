@@ -12,6 +12,7 @@ import { formatLegalDate as formatDate } from '@/lib/legal-dates'
 import { RESOURCE_DATES } from '@/lib/resource-dates'
 import { ARTICLES } from '@/lib/resources'
 import type { ArticlePlace } from '@/lib/resources/types'
+import { breadcrumbJsonLd } from '@/lib/schema'
 import { escapeForJsonLd } from '@/lib/security'
 import { absoluteUrl } from '@/lib/site'
 
@@ -75,15 +76,18 @@ export default async function ResourceArticlePage({ params }: { params: Promise<
     publisher: DIRECTORY,
   }
 
+  const breadcrumb = [
+    { label: 'Home', href: '/' },
+    { label: 'Resources', href: '/resources' },
+    { label: article.title },
+  ]
+
   return (
     <div className="mx-auto max-w-3xl px-4 pb-20 pt-12 sm:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeForJsonLd(breadcrumbJsonLd(breadcrumb)) }} />
 
-      <Breadcrumb items={[
-        { label: 'Home', href: '/' },
-        { label: 'Resources', href: '/resources' },
-        { label: article.title },
-      ]} />
+      <Breadcrumb items={breadcrumb} />
 
       <article>
         <header className="border-t border-ink pt-6">

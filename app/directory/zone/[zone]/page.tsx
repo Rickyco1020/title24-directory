@@ -38,7 +38,7 @@ export async function generateMetadata({
     // The layout appends " | Title 24 Directory" — 21 characters — so this
     // half has to stay short or the site name is what Google truncates.
     title: `HERS Raters in Climate Zone ${zone}, CA`,
-    description: `HERS and ECC raters, commissioning agents and acceptance testers in the ${counties === 1 ? 'one California county' : `${counties} California counties`} that CEC climate zone ${zone} reaches, plus what the zone means for a project.`,
+    description: `HERS and ECC raters, commissioning agents and acceptance testers in the ${counties === 1 ? 'one California county' : `${counties} California counties`} that CEC climate zone ${zone} reaches, and what the zone requires.`,
     alternates: { canonical: absoluteUrl(`/directory/zone/${zone}`) },
   }
 }

@@ -49,14 +49,16 @@ export async function generateMetadata({
   // "No results", which is what Google calls a Soft 404. Searches stay out of
   // the index. No canonical alongside: noindex plus a canonical to another URL
   // are two contradictory instructions.
-  if (q?.trim()) {
+  // The same goes for a county filter, which can come up empty and has a county
+  // page of its own, and for a ?type we don't offer.
+  const knownType = !type || CATEGORIES.some(c => c.value === canonicalCategory(type))
+  if (q?.trim() || county || !knownType) {
     return { ...base, robots: { index: false, follow: true } }
   }
 
-  // A filter is a view of the same list, not a page of its own: every
-  // ?type/?county permutation keeps pointing at /directory so they never index
-  // as duplicates.
-  if (type || county) {
+  // A service filter is a view of the same list, not a page of its own, so it
+  // keeps pointing at /directory and never indexes as a duplicate.
+  if (type) {
     return { ...base, alternates: { canonical: absoluteUrl('/directory') } }
   }
 
