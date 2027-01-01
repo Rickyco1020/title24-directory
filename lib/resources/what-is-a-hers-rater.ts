@@ -96,6 +96,7 @@ If a test fails, the contractor fixes the problem and the rater retests. The pas
   related: ['hers-vs-ecc-rater', 'hers-test-cost', 'cf2r-vs-cf3r'],
   place: { kind: 'county', slug: 'los-angeles' },
   sources: [CEC_HERS_PROVIDERS, CEC_ECC_PROVIDERS],
+  reportFirst: 'end',
 }
 
 export default article

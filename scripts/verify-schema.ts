@@ -555,7 +555,8 @@ async function main() {
     const hrefs = byTag(page.main, 'a').map(a => a.attrs.href ?? '')
 
     // The website comes from the card and from the page; both must agree with the schema.
-    const own = byTag(page.main, 'a')
+    // The "Need the CF1R" line under the contact block is ours, not the rater's.
+    const own = byTag(page.main, 'a').filter(a => closest(a, 'aside')?.attrs['data-module'] !== 'report-first')
     const outside = [...new Set(own.map(a => a.attrs.href ?? '').filter(h => /^https?:/i.test(h) && ![base, origin].includes(new URL(h).origin)))]
     const site = outside[0]
     if (site) withSite++

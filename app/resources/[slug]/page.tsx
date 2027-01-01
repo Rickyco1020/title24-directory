@@ -3,6 +3,7 @@ import Link from 'next/link'
 import ArticleBody from '@/components/ArticleBody'
 import Breadcrumb from '@/components/Breadcrumb'
 import FaqSection from '@/components/FaqSection'
+import { ReportFirstModule } from '@/components/ReportFirst'
 import type { Metadata } from 'next'
 import { CONTENTS_LABEL_ID, CONTENTS_MIN_WORDS, FAQ_ID, parseArticle, wordCount } from '@/lib/article-text'
 import { cityName, countyName } from '@/lib/california-data'
@@ -53,7 +54,7 @@ export default async function ResourceArticlePage({ params }: { params: Promise<
   if (!article) notFound()
 
   const { published, updated } = RESOURCE_DATES[slug]
-  const { faqs = [], related = [], sources = [], place } = article
+  const { faqs = [], related = [], sources = [], reportFirst, place } = article
   const text = parseArticle(article.content)
   const contents =
     wordCount(article) > CONTENTS_MIN_WORDS
@@ -122,7 +123,10 @@ export default async function ResourceArticlePage({ params }: { params: Promise<
         )}
 
         <div className="mt-10">
-          <ArticleBody text={text} />
+          <ArticleBody
+            text={text}
+            insert={typeof reportFirst === 'object' ? { ...reportFirst, node: <ReportFirstModule /> } : undefined}
+          />
         </div>
 
         {faqs.length > 0 && (
@@ -131,6 +135,8 @@ export default async function ResourceArticlePage({ params }: { params: Promise<
             <FaqSection faqs={faqs} heading={FAQ_HEADING} className="[&>h2]:text-[1.3rem] [&>h2]:leading-snug" />
           </div>
         )}
+
+        {reportFirst === 'end' && <ReportFirstModule />}
 
         {/* Typed data rather than links in the copy, which stays internal-only
             (see components/ArticleBody.tsx). `data-module` keeps these clicks

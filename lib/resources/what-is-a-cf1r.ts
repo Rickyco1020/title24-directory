@@ -91,6 +91,7 @@ For the whole process, see the [California Title 24 compliance guide](/resources
     },
   ],
   related: ['cf2r-vs-cf3r', 'what-is-a-hers-rater', 'title-24-compliance-guide'],
+  reportFirst: 'end',
 }
 
 export default article
