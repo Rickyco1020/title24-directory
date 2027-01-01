@@ -16,6 +16,7 @@ import {
 import { CA_COUNTIES, CITIES } from './california-data'
 import { RESOURCE_DATES } from './resource-dates'
 import { ARTICLES } from './resources'
+import { REPORT_FIRST_RELATED } from '../components/ReportFirst'
 import { CZ_NUMBERS } from './zone-map'
 
 let passed = 0
@@ -85,6 +86,16 @@ same(
   'the "Need the report first?" module is on the four agreed guides only',
   slugs.filter(slug => ARTICLES[slug].reportFirst).sort(),
   ['performance-path-title-24', 'title-24-compliance-guide', 'what-is-a-cf1r', 'what-is-a-hers-rater'],
+)
+same(
+  'each of those guides has its own related T24Studio page, and no other guide does',
+  Object.keys(REPORT_FIRST_RELATED).sort(),
+  slugs.filter(slug => ARTICLES[slug].reportFirst).sort(),
+)
+check(
+  'related T24Studio pages are different https pages on t24studio.com',
+  new Set(Object.values(REPORT_FIRST_RELATED).map(r => r.href)).size === Object.keys(REPORT_FIRST_RELATED).length &&
+    Object.values(REPORT_FIRST_RELATED).every(r => /^https:\/\/t24studio\.com\/[a-z0-9-]+\/$/.test(r.href)),
 )
 
 for (const slug of slugs) {

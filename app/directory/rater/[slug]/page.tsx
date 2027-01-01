@@ -13,7 +13,6 @@ import { formatPhone, schemaPhone, telHref, truncateForMeta } from '@/lib/format
 import Breadcrumb from '@/components/Breadcrumb'
 import BadgeSection from '@/components/BadgeSection'
 import FaqSection from '@/components/FaqSection'
-import { ReportFirstLine } from '@/components/ReportFirst'
 import type { Metadata } from 'next'
 import { absoluteUrl } from '@/lib/site'
 import { isUuid, raterPath } from '@/lib/rater-path'
@@ -352,8 +351,6 @@ export default async function RaterProfilePage({ params }: { params: Promise<{ s
           </Link>
         </p>
       </section>
-
-      <ReportFirstLine />
 
       {/* Same escape hatch the directory cards carry — a seeded business landing
           on its own profile needs a path to claim or remove it. */}

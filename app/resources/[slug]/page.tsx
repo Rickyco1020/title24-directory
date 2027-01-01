@@ -125,7 +125,7 @@ export default async function ResourceArticlePage({ params }: { params: Promise<
         <div className="mt-10">
           <ArticleBody
             text={text}
-            insert={typeof reportFirst === 'object' ? { ...reportFirst, node: <ReportFirstModule /> } : undefined}
+            insert={typeof reportFirst === 'object' ? { ...reportFirst, node: <ReportFirstModule slug={slug} /> } : undefined}
           />
         </div>
 
@@ -136,7 +136,7 @@ export default async function ResourceArticlePage({ params }: { params: Promise<
           </div>
         )}
 
-        {reportFirst === 'end' && <ReportFirstModule />}
+        {reportFirst === 'end' && <ReportFirstModule slug={slug} />}
 
         {/* Typed data rather than links in the copy, which stays internal-only
             (see components/ArticleBody.tsx). `data-module` keeps these clicks

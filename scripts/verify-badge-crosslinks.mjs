@@ -21,7 +21,13 @@ const SOURCE_URLS = [
 // The approved wording, repeated here so an edit to the component is noticed.
 const MODULE_TEXT =
   "Need the report first? A rater verifies what's actually installed — but that happens after the permit, and the permit needs a Title 24 report (CF1R) first. If you don't have yours yet, T24Studio prepares performance-path Title 24 reports for ADUs, homes, and small commercial projects across California. get a Title 24 report (CF1R) from T24Studio"
-const LINE_TEXT = 'Need the CF1R before field verification? T24Studio does Title 24 reports'
+// 2026-12-31: each guide's module ends with one related T24Studio page.
+const RELATED = {
+  'what-is-a-cf1r': ['https://t24studio.com/sample-cf1r/', 'Sample CF1R reports'],
+  'what-is-a-hers-rater': ['https://t24studio.com/hers-ecc-verification/', 'HERS testing, ECC verification, and who does it'],
+  'performance-path-title-24': ['https://t24studio.com/how-to-read-cf1r-compliance-margin/', 'How to read the compliance margin on a CF1R'],
+  'title-24-compliance-guide': ['https://t24studio.com/title-24-requirements/', 'California Title 24 requirements, project by project'],
+}
 const BADGE_TEXT = 'Listed in the Title 24 Directory'
 
 let failures = 0
@@ -69,18 +75,21 @@ check('sitemap has pages, including listings', paths.length && raters.length ? [
 check('every page answers 200', paths.filter(p => pages.get(p).status !== 200))
 
 const moduleGuides = MODULE_GUIDES.map(guide)
-check('module on the 4 guides and every rater page, nowhere else', differs(where(h => asides(h).length > 0), [...moduleGuides, ...raters]))
+check('module on the 4 guides, nowhere else', differs(where(h => asides(h).length > 0), moduleGuides))
 check('never twice on a page', where(h => asides(h).length > 1))
 check('approved wording', [
-  ...moduleGuides.filter(p => text(asides(pages.get(p)?.html ?? '')[0] ?? '') !== MODULE_TEXT),
-  ...raters.filter(p => text(asides(pages.get(p).html)[0] ?? '') !== LINE_TEXT),
+  ...MODULE_GUIDES.filter(slug => {
+    const aside = asides(pages.get(guide(slug))?.html ?? '')[0] ?? ''
+    const [href, label] = RELATED[slug]
+    return text(aside) !== `${MODULE_TEXT} Related on T24Studio: ${label}` || !aside.includes(`href="${href}"`)
+  }).map(guide),
 ])
 const beforeModule = (pages.get(guide('title-24-compliance-guide'))?.html ?? '').split('<aside data-module="report-first"')[0]
 const lastHeading = text([...beforeModule.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].at(-1)?.[1] ?? '')
 check('compliance guide: module follows the CF1R section', lastHeading.startsWith('The Three Documents') ? [] : [`it follows "${lastHeading}"`])
 check(
   'T24Studio is linked only from the module',
-  differs(where(h => /href="https?:\/\/(www\.)?t24studio\.com/.test(h)), [...moduleGuides, ...raters]),
+  differs(where(h => /href="https?:\/\/(www\.)?t24studio\.com/.test(h)), moduleGuides),
 )
 check(
   'no T24Studio link in a header, nav or footer',
